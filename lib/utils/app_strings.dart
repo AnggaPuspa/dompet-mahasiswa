@@ -146,14 +146,13 @@ abstract final class AppStrings {
   static const String pesanDashboardKosong =
       'Tambah dompet dan transaksi untuk melihat ringkasan bulan ini.';
 
-  static String budgetTerpakaiBulan(String bulan) =>
-      '$budgetTerpakai Ã‚Â· $bulan';
+  static String budgetTerpakaiBulan(String bulan) => '$budgetTerpakai · $bulan';
 
   static String labelNominal(String label, String nominal) => '$label $nominal';
 
   static String totalNominal(String nominal) => '$total $nominal';
 
-  static String nominalBulanIni(String nominal) => '$nominal Ã‚Â· $bulanIni';
+  static String nominalBulanIni(String nominal) => '$nominal · $bulanIni';
 
   static String jumlahTransaksiDompet(int jumlah) => '$jumlah transaksi';
 
