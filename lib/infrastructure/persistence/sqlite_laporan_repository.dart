@@ -55,6 +55,31 @@ class SqliteLaporanRepository implements LaporanRepository {
     );
   }
 
+  @override
+  Future<Map<int, AgregatJenis>> agregatPerDompet() async {
+    final db = await _database.database;
+    final rows = await db.rawQuery(
+      '''
+      SELECT
+        d.id AS dompet_id,
+        SUM(CASE WHEN k.jenis = ? THEN t.jumlah ELSE 0 END) AS pemasukan,
+        SUM(CASE WHEN k.jenis = ? THEN t.jumlah ELSE 0 END) AS pengeluaran
+      FROM $tabelDompet d
+      LEFT JOIN $tabelTransaksi t ON t.dompet_id = d.id
+      LEFT JOIN $tabelKategori k ON k.id = t.kategori_id
+      GROUP BY d.id
+      ''',
+      [JenisKategori.pemasukan.value, JenisKategori.pengeluaran.value],
+    );
+    return {
+      for (final row in rows)
+        bacaInt(row['dompet_id']): AgregatJenis(
+          pemasukan: bacaInt(row['pemasukan']),
+          pengeluaran: bacaInt(row['pengeluaran']),
+        ),
+    };
+  }
+
   // Mengelompokkan pengeluaran per kategori, total terbesar dulu, dipotong sesuai limit.
   @override
   Future<List<PeringkatPengeluaran>> topPengeluaran({

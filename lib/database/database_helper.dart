@@ -94,6 +94,8 @@ class DatabaseHelper {
   // 0 bila dompet belum punya transaksi.
   Future<int> getSaldoDompet(int dompetId) => _laporan.saldoDompet(dompetId);
 
+  Future<Map<int, int>> getSaldoSemuaDompet() => _laporan.saldoSemuaDompet();
+
   // Jumlah saldo semua dompet. 0 bila belum ada transaksi sama sekali.
   Future<int> getTotalSaldoSemuaDompet() => _laporan.totalSaldoSemuaDompet();
 

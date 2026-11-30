@@ -28,16 +28,14 @@ class _DompetListPageState extends State<DompetListPage> {
   Future<List<_BarisDompet>> _muatDaftar() async {
     final database = DatabaseHelper.instance;
     final dompet = await database.getAllDompet();
-    return Future.wait(
-      dompet.map((item) async {
-        final id = item.id;
-        if (id == null) {
-          throw StateError('Dompet dari SQLite tidak memiliki id.');
-        }
-        final saldo = await database.getSaldoDompet(id);
-        return (id: id, nama: item.nama, saldo: saldo);
-      }),
-    );
+    final saldo = await database.getSaldoSemuaDompet();
+    final daftar = <_BarisDompet>[];
+    for (final item in dompet) {
+      final id = item.id;
+      if (id == null) continue;
+      daftar.add((id: id, nama: item.nama, saldo: saldo[id] ?? 0));
+    }
+    return daftar;
   }
 
   void _segarkan() {
@@ -115,7 +113,8 @@ class _DompetListPageState extends State<DompetListPage> {
         child: FutureBuilder<List<_BarisDompet>>(
           future: _daftar,
           builder: (context, snapshot) {
-            if (snapshot.connectionState != ConnectionState.done) {
+            if (snapshot.connectionState != ConnectionState.done &&
+                !snapshot.hasData) {
               return const Center(child: CircularProgressIndicator());
             }
             if (snapshot.hasError) {
