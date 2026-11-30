@@ -120,8 +120,13 @@ abstract final class AppStrings {
   static const String kategoriDisimpan = 'Kategori berhasil disimpan';
   static const String kategoriDiperbarui = 'Kategori berhasil diperbarui';
   static const String kategoriDihapus = 'Kategori berhasil dihapus';
-  static const String transaksiDisimpan = 'Transaksi berhasil disimpan';
-  static const String transaksiDiperbarui = 'Transaksi berhasil diperbarui';
+  static const String gagalMenyimpanTransaksi = 'Gagal menyimpan transaksi.';
+  static String saldoDompetTidakCukup(String saldo) =>
+      'Saldo dompet tidak cukup. Saldo tersedia: $saldo.';
+  static String opsiKategoriTransaksi(String nama, String jenis) =>
+      '$nama · $jenis';
+  static const String transaksiDisimpan = 'Transaksi disimpan.';
+  static const String transaksiDiperbarui = 'Transaksi diperbarui.';
   static const String transaksiDihapus = 'Transaksi berhasil dihapus';
 
   static const String totalSaldo = 'Total Saldo';
