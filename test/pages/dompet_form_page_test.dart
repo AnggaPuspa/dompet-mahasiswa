@@ -6,6 +6,9 @@ import 'package:dompet_mahasiswa/domain/entities/dompet.dart';
 import 'package:dompet_mahasiswa/pages/dompet_form_page.dart';
 import 'package:dompet_mahasiswa/utils/app_strings.dart';
 import 'package:dompet_mahasiswa/widgets/app_back_button.dart';
+import 'package:dompet_mahasiswa/widgets/app_button.dart';
+import 'package:dompet_mahasiswa/widgets/app_notification_button.dart';
+import 'package:dompet_mahasiswa/widgets/app_page_header.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart';
@@ -60,6 +63,40 @@ void main() {
 
   final field = find.byType(TextFormField);
   final simpan = find.text(AppStrings.simpan);
+
+  testWidgets('layout tambah menempatkan field di atas dan Simpan di bawah', (
+    tester,
+  ) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(375, 812);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    addTearDown(tester.view.resetPhysicalSize);
+
+    await buka(tester);
+    await _tunggu(tester, field);
+    final header = find.widgetWithText(AppPageHeader, AppStrings.tambahDompet);
+    expect(header, findsOneWidget);
+    expect(find.byType(AppNotificationButton), findsOneWidget);
+    expect(find.text('Contoh: Tunai, Bank, E-wallet'), findsOneWidget);
+    expect(
+      tester.getTopLeft(field).dy,
+      greaterThan(tester.getBottomLeft(header).dy),
+    );
+    final tombolSimpan = find.widgetWithText(AppButton, AppStrings.simpan);
+    expect(tester.getBottomLeft(tombolSimpan).dy, greaterThan(750));
+    final posisiSimpan = tester.getTopLeft(tombolSimpan).dy;
+
+    await tester.tap(simpan);
+    await tester.pumpAndSettle();
+    final error = find.text(AppStrings.namaDompetWajib);
+    expect(error, findsOneWidget);
+    expect(
+      tester.getTopLeft(error).dy,
+      greaterThan(tester.getBottomLeft(field).dy),
+    );
+    expect(tester.getTopLeft(tombolSimpan).dy, posisiSimpan);
+    expect(tester.takeException(), isNull);
+  });
 
   testWidgets('validasi menghitung emoji gabungan sebagai satu karakter', (
     tester,
