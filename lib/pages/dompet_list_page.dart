@@ -30,7 +30,8 @@ class _DompetListPageState extends State<DompetListPage> {
     return Future.wait(
       dompet.map((item) async {
         final id = item.id;
-        if (id == null) throw StateError('Dompet dari SQLite tidak memiliki id.');
+        if (id == null)
+          throw StateError('Dompet dari SQLite tidak memiliki id.');
         final saldo = await database.getSaldoDompet(id);
         return (id: id, nama: item.nama, saldo: saldo);
       }),
