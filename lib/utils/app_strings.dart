@@ -3,6 +3,11 @@
 abstract final class AppStrings {
   static const String dompetTidakDitemukan = 'Dompet tidak ditemukan.';
   static const String gagalMenyimpanDompet = 'Gagal menyimpan dompet.';
+  static String konfirmasiHapusDompet(String nama) =>
+      'Dompet "$nama" akan dihapus. Lanjutkan?';
+  static const String belumAdaDompetPesan =
+      'Tambah dompet dulu, misalnya Tunai, Bank, atau E-wallet.';
+  static const String gagalMenghapusDompet = 'Gagal menghapus dompet.';
   static const String appName = 'Dompet Mahasiswa';
   static const String placeholderBody = 'Dompet Mahasiswa';
 
@@ -141,13 +146,13 @@ abstract final class AppStrings {
   static const String pesanDashboardKosong =
       'Tambah dompet dan transaksi untuk melihat ringkasan bulan ini.';
 
-  static String budgetTerpakaiBulan(String bulan) => '$budgetTerpakai Â· $bulan';
+  static String budgetTerpakaiBulan(String bulan) => '$budgetTerpakai Ã‚Â· $bulan';
 
   static String labelNominal(String label, String nominal) => '$label $nominal';
 
   static String totalNominal(String nominal) => '$total $nominal';
 
-  static String nominalBulanIni(String nominal) => '$nominal Â· $bulanIni';
+  static String nominalBulanIni(String nominal) => '$nominal Ã‚Â· $bulanIni';
 
   static String jumlahTransaksiDompet(int jumlah) => '$jumlah transaksi';
 
