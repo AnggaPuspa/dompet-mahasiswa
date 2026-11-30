@@ -1,6 +1,7 @@
 import 'package:dompet_mahasiswa/pages/dashboard_page.dart';
 import 'package:dompet_mahasiswa/pages/dompet_list_page.dart';
 import 'package:dompet_mahasiswa/pages/kategori_list_page.dart';
+import 'package:dompet_mahasiswa/pages/transaksi_form_page.dart';
 import 'package:dompet_mahasiswa/theme/app_colors.dart';
 import 'package:dompet_mahasiswa/theme/app_shadows.dart';
 import 'package:dompet_mahasiswa/theme/app_spacing.dart';
@@ -28,6 +29,12 @@ class _MainShellState extends State<MainShell> {
   int _index = _tabDashboard;
 
   void _select(int index) {
+    if (index == _tabTransaksi) {
+      Navigator.of(context).push(
+        MaterialPageRoute<void>(builder: (_) => const TransaksiFormPage()),
+      );
+      return;
+    }
     if (index == _index) {
       return;
     }
@@ -46,7 +53,7 @@ class _MainShellState extends State<MainShell> {
             onOpenDompet: () => _select(_tabDompet),
           ),
           const DompetListPage(),
-          const _PlaceholderTab(title: AppStrings.transaksi),
+          const SizedBox.shrink(),
           const _PlaceholderTab(title: AppStrings.riwayat),
           const KategoriListPage(),
         ],
