@@ -32,9 +32,14 @@ class _MainShellState extends State<MainShell> {
   int _dashboardRevision = 0;
 
   Future<void> _openTransaction() async {
-    final saved = await Navigator.of(
-      context,
-    ).push<bool>(MaterialPageRoute(builder: (_) => const TransaksiFormPage()));
+    final saved = await Navigator.of(context).push<bool>(
+      MaterialPageRoute(
+        builder: (_) => TransaksiFormPage(
+          onOpenWallets: () => _select(_tabDompet),
+          onOpenCategories: () => _select(_tabKategori),
+        ),
+      ),
+    );
     if (!mounted || saved != true) return;
     setState(() {
       _index = _tabDashboard;

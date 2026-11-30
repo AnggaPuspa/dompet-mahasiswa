@@ -72,6 +72,16 @@ void main() {
     await tester.pump(const Duration(milliseconds: 300));
     expect(find.text(AppStrings.namaDompet), findsNothing);
 
+    await tester.tap(find.byTooltip(AppStrings.transaksi));
+    await tester.pump();
+    await _waitFor(tester, find.text(AppStrings.belumBisaCatatTransaksi));
+    expect(find.text(AppStrings.prasyaratCatatTransaksi), findsOneWidget);
+    expect(find.text(AppStrings.simpanTransaksi), findsNothing);
+    await tester.tap(find.text(AppStrings.dompet));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(find.widgetWithText(AppBar, AppStrings.dompet), findsOneWidget);
+
     late int walletId;
     late int categoryId;
     await tester.runAsync(() async {

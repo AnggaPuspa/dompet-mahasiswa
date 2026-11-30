@@ -11,13 +11,21 @@ import 'package:dompet_mahasiswa/widgets/app_button.dart';
 import 'package:dompet_mahasiswa/widgets/app_dropdown_form_field.dart';
 import 'package:dompet_mahasiswa/widgets/app_page_header.dart';
 import 'package:dompet_mahasiswa/widgets/app_text_field.dart';
+import 'package:dompet_mahasiswa/widgets/empty_state.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
 class TransaksiFormPage extends StatefulWidget {
-  const TransaksiFormPage({super.key, this.id});
+  const TransaksiFormPage({
+    super.key,
+    this.id,
+    this.onOpenWallets,
+    this.onOpenCategories,
+  });
 
   final int? id;
+  final VoidCallback? onOpenWallets;
+  final VoidCallback? onOpenCategories;
 
   @override
   State<TransaksiFormPage> createState() => _TransaksiFormPageState();
@@ -55,6 +63,12 @@ class _TransaksiFormPageState extends State<TransaksiFormPage> {
   }
 
   Future<void> _load() async {
+    if (_loadFailed) {
+      setState(() {
+        _loading = true;
+        _loadFailed = false;
+      });
+    }
     try {
       final wallets = await _database.getAllDompet();
       final categories = await _database.getAllKategori();
@@ -232,113 +246,7 @@ class _TransaksiFormPageState extends State<TransaksiFormPage> {
                         backEnabled: !_saving,
                       ),
                       const SizedBox(height: AppSpacing.s28),
-                      Expanded(
-                        child: _loading
-                            ? const Center(child: CircularProgressIndicator())
-                            : _loadFailed
-                            ? const Center(
-                                child: Text(
-                                  AppStrings.gagalMemuatFormTransaksi,
-                                ),
-                              )
-                            : SingleChildScrollView(
-                                child: Column(
-                                  crossAxisAlignment:
-                                      CrossAxisAlignment.stretch,
-                                  children: [
-                                    AppDropdownFormField<int>(
-                                      label: AppStrings.dompet,
-                                      options: _wallets,
-                                      initialValue: _walletId,
-                                      onChanged: _saving
-                                          ? null
-                                          : (value) {
-                                              _walletId = value;
-                                              _clearBalanceError();
-                                            },
-                                      validator: (value) => value == null
-                                          ? AppStrings.dompetWajib
-                                          : null,
-                                      icon: SvgPicture.asset(
-                                        AppAssets.transaksiDompet,
-                                      ),
-                                    ),
-                                    const SizedBox(height: AppSpacing.s24),
-                                    AppDropdownFormField<int>(
-                                      label: AppStrings.kategori,
-                                      options: _categories,
-                                      initialValue: _categoryId,
-                                      onChanged: _saving
-                                          ? null
-                                          : (value) {
-                                              _categoryId = value;
-                                              _clearBalanceError();
-                                            },
-                                      validator: (value) => value == null
-                                          ? AppStrings.kategoriWajib
-                                          : null,
-                                      icon: SvgPicture.asset(
-                                        AppAssets.transaksiKategori,
-                                      ),
-                                    ),
-                                    const SizedBox(height: AppSpacing.s24),
-                                    AppTextField(
-                                      label: AppStrings.jumlahRupiah,
-                                      controller: _amount,
-                                      enabled: !_saving,
-                                      hint: AppStrings.hintJumlahTransaksi,
-                                      keyboardType: TextInputType.number,
-                                      validator: _validateAmount,
-                                      onChanged: (_) => _balanceError = null,
-                                    ),
-                                    const SizedBox(height: AppSpacing.s24),
-                                    AppTextField(
-                                      label: AppStrings.tanggal,
-                                      controller: _dateController,
-                                      enabled: !_saving,
-                                      readOnly: true,
-                                      validator: (value) =>
-                                          value == null || value.isEmpty
-                                          ? AppStrings.tanggalWajib
-                                          : null,
-                                      onTap: _saving ? null : _pickDate,
-                                      prefixIcon: SvgPicture.asset(
-                                        AppAssets.transaksiTanggal,
-                                      ),
-                                      suffixIcon: GestureDetector(
-                                        onTap: _saving ? null : _pickDate,
-                                        child: SizedBox.square(
-                                          dimension: AppSpacing.s24,
-                                          child: Center(
-                                            child: SvgPicture.asset(
-                                              AppAssets.transaksiDropdown,
-                                            ),
-                                          ),
-                                        ),
-                                      ),
-                                    ),
-                                    const SizedBox(height: AppSpacing.s24),
-                                    AppTextField(
-                                      label: AppStrings.catatan,
-                                      controller: _note,
-                                      enabled: !_saving,
-                                      hint: AppStrings.hintCatatan,
-                                      maxLines: 3,
-                                      validator: (value) =>
-                                          (value?.characters.length ?? 0) > 200
-                                          ? AppStrings.catatanMax200
-                                          : null,
-                                    ),
-                                  ],
-                                ),
-                              ),
-                      ),
-                      const SizedBox(height: AppSpacing.s28),
-                      AppButton(
-                        label: AppStrings.simpanTransaksi,
-                        isLoading: _saving,
-                        onPressed: _loading || _loadFailed ? null : _submit,
-                      ),
+                      Expanded(child: _buildContent()),
                     ],
                   ),
                 ),
@@ -347,6 +255,127 @@ class _TransaksiFormPageState extends State<TransaksiFormPage> {
           ],
         ),
       ),
+    );
+  }
+
+  Widget _buildContent() {
+    if (_loading) {
+      return const Center(child: CircularProgressIndicator());
+    }
+    if (_loadFailed) {
+      return EmptyState(
+        title: AppStrings.gagalMemuatFormTransaksi,
+        actionLabel: AppStrings.cobaLagi,
+        onAction: _load,
+      );
+    }
+    if (_wallets.isEmpty || _categories.isEmpty) {
+      final needsWallet = _wallets.isEmpty;
+      final openDestination = needsWallet
+          ? widget.onOpenWallets
+          : widget.onOpenCategories;
+      return EmptyState(
+        title: AppStrings.belumBisaCatatTransaksi,
+        message: AppStrings.prasyaratCatatTransaksi,
+        actionLabel: needsWallet ? AppStrings.dompet : AppStrings.kategori,
+        onAction: openDestination == null
+            ? null
+            : () {
+                Navigator.pop(context);
+                openDestination();
+              },
+      );
+    }
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Expanded(
+          child: SingleChildScrollView(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                AppDropdownFormField<int>(
+                  label: AppStrings.dompet,
+                  options: _wallets,
+                  initialValue: _walletId,
+                  onChanged: _saving
+                      ? null
+                      : (value) {
+                          _walletId = value;
+                          _clearBalanceError();
+                        },
+                  validator: (value) =>
+                      value == null ? AppStrings.dompetWajib : null,
+                  icon: SvgPicture.asset(AppAssets.transaksiDompet),
+                ),
+                const SizedBox(height: AppSpacing.s24),
+                AppDropdownFormField<int>(
+                  label: AppStrings.kategori,
+                  options: _categories,
+                  initialValue: _categoryId,
+                  onChanged: _saving
+                      ? null
+                      : (value) {
+                          _categoryId = value;
+                          _clearBalanceError();
+                        },
+                  validator: (value) =>
+                      value == null ? AppStrings.kategoriWajib : null,
+                  icon: SvgPicture.asset(AppAssets.transaksiKategori),
+                ),
+                const SizedBox(height: AppSpacing.s24),
+                AppTextField(
+                  label: AppStrings.jumlahRupiah,
+                  controller: _amount,
+                  enabled: !_saving,
+                  hint: AppStrings.hintJumlahTransaksi,
+                  keyboardType: TextInputType.number,
+                  validator: _validateAmount,
+                  onChanged: (_) => _balanceError = null,
+                ),
+                const SizedBox(height: AppSpacing.s24),
+                AppTextField(
+                  label: AppStrings.tanggal,
+                  controller: _dateController,
+                  enabled: !_saving,
+                  readOnly: true,
+                  validator: (value) => value == null || value.isEmpty
+                      ? AppStrings.tanggalWajib
+                      : null,
+                  onTap: _saving ? null : _pickDate,
+                  prefixIcon: SvgPicture.asset(AppAssets.transaksiTanggal),
+                  suffixIcon: GestureDetector(
+                    onTap: _saving ? null : _pickDate,
+                    child: SizedBox.square(
+                      dimension: AppSpacing.s24,
+                      child: Center(
+                        child: SvgPicture.asset(AppAssets.transaksiDropdown),
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: AppSpacing.s24),
+                AppTextField(
+                  label: AppStrings.catatan,
+                  controller: _note,
+                  enabled: !_saving,
+                  hint: AppStrings.hintCatatan,
+                  maxLines: 3,
+                  validator: (value) => (value?.characters.length ?? 0) > 200
+                      ? AppStrings.catatanMax200
+                      : null,
+                ),
+              ],
+            ),
+          ),
+        ),
+        const SizedBox(height: AppSpacing.s28),
+        AppButton(
+          label: AppStrings.simpanTransaksi,
+          isLoading: _saving,
+          onPressed: _submit,
+        ),
+      ],
     );
   }
 }

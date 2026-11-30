@@ -43,6 +43,11 @@ void main() {
   });
 
   Future<void> open(WidgetTester tester, {int? id}) async {
+    final dispatcher = tester.binding.platformDispatcher;
+    dispatcher.accessibilityFeaturesTestValue = const FakeAccessibilityFeatures(
+      disableAnimations: true,
+    );
+    addTearDown(dispatcher.clearAccessibilityFeaturesTestValue);
     await tester.pumpWidget(
       MaterialApp(
         home: Builder(
@@ -61,7 +66,7 @@ void main() {
       await tester.pump();
       await Future<void>.delayed(const Duration(milliseconds: 50));
     });
-    await tester.pumpAndSettle();
+    await tester.pump(const Duration(milliseconds: 350));
   }
 
   Future<void> choose(WidgetTester tester, String label, String option) async {
@@ -70,6 +75,25 @@ void main() {
     await tester.tap(find.text(option).last);
     await tester.pumpAndSettle();
   }
+
+  testWidgets('gagal memuat bisa dicoba lagi', (tester) async {
+    await tester.runAsync(DatabaseHelper.reset);
+    DatabaseHelper.pathResolver = () async => throw StateError('offline');
+    await open(tester);
+    expect(find.text(AppStrings.cobaLagi), findsOneWidget);
+    expect(find.text(AppStrings.simpanTransaksi), findsNothing);
+
+    DatabaseHelper.pathResolver = () async => '${directory.path}/test.db';
+    await tester.pump(const Duration(seconds: 5));
+    await tester.pump(const Duration(milliseconds: 350));
+    await tester.runAsync(() async {
+      await tester.tap(find.text(AppStrings.cobaLagi));
+      await Future<void>.delayed(const Duration(milliseconds: 50));
+    });
+    await tester.pumpAndSettle();
+    expect(find.text(AppStrings.simpanTransaksi), findsOneWidget);
+    expect(find.text(AppStrings.cobaLagi), findsNothing);
+  });
 
   testWidgets('simpan pemasukan, tolak saldo kurang, dan ubah pengeluaran', (
     tester,
