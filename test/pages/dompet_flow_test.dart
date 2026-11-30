@@ -39,6 +39,48 @@ void main() {
     await storage.delete(recursive: true);
   });
 
+  testWidgets('layout daftar Dompet menampilkan kartu dan membuka ID nyata', (
+    tester,
+  ) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(375, 812);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    addTearDown(tester.view.resetPhysicalSize);
+
+    await tester.runAsync(() async {
+      final database = DatabaseHelper.instance;
+      await database.insertDompet(const Dompet(nama: 'Tunai'));
+      await database.insertDompet(const Dompet(nama: 'Bank'));
+    });
+
+    await tester.pumpWidget(const MaterialApp(home: DompetListPage()));
+    final bank = find.widgetWithText(AppCard, 'Bank');
+    await _tungguWidget(tester, bank);
+
+    expect(find.widgetWithText(AppBar, AppStrings.dompet), findsOneWidget);
+    expect(find.widgetWithText(AppBar, AppStrings.tambah), findsOneWidget);
+    expect(find.widgetWithText(AppCard, 'Tunai'), findsOneWidget);
+    expect(
+      find.descendant(of: bank, matching: find.text(formatRupiah(0))),
+      findsOneWidget,
+    );
+    expect(
+      tester
+          .widget<AppIconButton>(
+            find.descendant(of: bank, matching: find.byType(AppIconButton)),
+          )
+          .variant,
+      IconTileVariant.delete,
+    );
+    expect(tester.takeException(), isNull);
+
+    await tester.tap(bank);
+    final nama = find.byType(TextFormField);
+    await _tungguWidget(tester, nama);
+    expect(find.widgetWithText(AppBar, AppStrings.ubahDompet), findsOneWidget);
+    expect(tester.widget<TextFormField>(nama).controller?.text, 'Bank');
+  });
+
   testWidgets('tambah, ubah, batal hapus, dan hapus dompet', (tester) async {
     await tester.pumpWidget(const MaterialApp(home: DompetListPage()));
     final tambah = find.text(AppStrings.tambahDompet);
