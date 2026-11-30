@@ -17,6 +17,7 @@ abstract final class AppStrings {
   static const String kembali = 'Kembali';
   static const String ubahKategori = 'Ubah Kategori';
   static const String tambahTransaksi = 'Tambah Transaksi';
+  static const String simpanTransaksi = 'Simpan Transaksi';
   static const String ubahTransaksi = 'Ubah Transaksi';
   static const String simpan = 'Simpan';
   static const String batal = 'Batal';
@@ -37,6 +38,8 @@ abstract final class AppStrings {
   static const String pemasukan = 'Pemasukan';
   static const String pengeluaran = 'Pengeluaran';
   static const String jumlah = 'Jumlah';
+  static const String jumlahRupiah = 'Jumlah (Rp)';
+  static const String hintJumlahTransaksi = 'Contoh: 25000';
   static const String hintJumlah = 'Masukkan nominal';
   static const String tanggal = 'Tanggal';
   static const String catatan = 'Catatan';

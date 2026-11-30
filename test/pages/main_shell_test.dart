@@ -4,6 +4,7 @@ import 'package:dompet_mahasiswa/database/database_helper.dart';
 import 'package:dompet_mahasiswa/main.dart';
 import 'package:dompet_mahasiswa/theme/app_colors.dart';
 import 'package:dompet_mahasiswa/utils/app_strings.dart';
+import 'package:dompet_mahasiswa/widgets/app_text_field.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as path;
@@ -72,8 +73,27 @@ void main() {
     await tester.tap(find.byTooltip(AppStrings.transaksi));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 300));
-    expect(find.widgetWithText(AppBar, AppStrings.transaksi), findsOneWidget);
-    expect(find.text(AppStrings.halamanBelumSiap), findsOneWidget);
+    expect(find.text(AppStrings.tambahTransaksi), findsOneWidget);
+    expect(find.text(AppStrings.dompet), findsOneWidget);
+    expect(find.text(AppStrings.kategori), findsOneWidget);
+    expect(find.text(AppStrings.jumlahRupiah), findsOneWidget);
+    expect(find.text(AppStrings.catatan), findsOneWidget);
+    expect(find.text(AppStrings.simpanTransaksi), findsOneWidget);
+
+    await tester.tap(
+      find.descendant(
+        of: find.widgetWithText(AppTextField, AppStrings.tanggal),
+        matching: find.byType(TextFormField),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.byType(DatePickerDialog), findsOneWidget);
+    tester.state<NavigatorState>(find.byType(Navigator)).pop();
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip(AppStrings.kembali));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(find.text(AppStrings.tambahTransaksi), findsNothing);
 
     await tester.tap(find.byTooltip(AppStrings.riwayat));
     await tester.pump();
