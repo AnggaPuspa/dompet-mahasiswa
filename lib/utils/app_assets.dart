@@ -16,6 +16,11 @@ abstract final class AppAssets {
   static const kategoriTransport = '$_icons/kategori_transport.svg';
   static const kategoriKuota = '$_icons/kategori_kuota.svg';
 
+  static const transaksiDompet = '$_icons/transaksi_dompet.svg';
+  static const transaksiKategori = '$_icons/transaksi_kategori.svg';
+  static const transaksiTanggal = '$_icons/transaksi_tanggal.svg';
+  static const transaksiDropdown = '$_icons/transaksi_dropdown.svg';
+
   /// Ilustrasi daftar kosong. Sumber dan lisensi ada di
   /// assets/lottie/empty_state.LICENSE.txt.
   static const emptyState = 'assets/lottie/empty_state.json';
