@@ -8,10 +8,13 @@ import 'package:dompet_mahasiswa/pages/dompet_list_page.dart';
 import 'package:dompet_mahasiswa/utils/app_strings.dart';
 import 'package:dompet_mahasiswa/utils/currency_format.dart';
 import 'package:dompet_mahasiswa/widgets/app_card.dart';
+import 'package:dompet_mahasiswa/widgets/icon_tile.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
+
+import '../support/sqlite_setup.dart';
 
 void main() {
   late Directory storage;
@@ -19,11 +22,13 @@ void main() {
   setUpAll(() {
     sqfliteFfiInit();
     databaseFactory = databaseFactoryFfiNoIsolate;
+    silenceDatabaseLockWarning();
   });
 
   setUp(() async {
     storage = await Directory.systemTemp.createTemp('dompet_flow_');
     DatabaseHelper.pathResolver = () async => join(storage.path, 'dompet.db');
+    await DatabaseHelper.reset();
     await DatabaseHelper.instance.getAllDompet();
   });
 
@@ -61,6 +66,10 @@ void main() {
     await _tungguWidget(tester, kartu);
 
     final hapus = find.byTooltip(AppStrings.hapus);
+    final tombolHapus = tester.widget<AppIconButton>(
+      find.descendant(of: kartu, matching: find.byType(AppIconButton)),
+    );
+    expect(tombolHapus.variant, IconTileVariant.delete);
     await tester.tap(hapus);
     await tester.pumpAndSettle();
     await tester.tap(find.text(AppStrings.batal));

@@ -9,6 +9,7 @@ import 'package:dompet_mahasiswa/widgets/app_button.dart';
 import 'package:dompet_mahasiswa/widgets/app_card.dart';
 import 'package:dompet_mahasiswa/widgets/confirm_dialog.dart';
 import 'package:dompet_mahasiswa/widgets/empty_state.dart';
+import 'package:dompet_mahasiswa/widgets/icon_tile.dart';
 import 'package:flutter/material.dart';
 
 typedef _BarisDompet = ({int id, String nama, int saldo});
@@ -164,10 +165,10 @@ class _DompetListPageState extends State<DompetListPage> {
               ],
             ),
           ),
-          IconButton(
+          AppIconButton(
+            variant: IconTileVariant.delete,
             tooltip: AppStrings.hapus,
             onPressed: _menghapus ? null : () => _hapus(item),
-            icon: const Icon(Icons.delete_outline),
           ),
         ],
       ),
