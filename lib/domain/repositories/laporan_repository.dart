@@ -6,6 +6,8 @@ abstract interface class LaporanRepository {
   // Pemasukan dan pengeluaran dikembalikan terpisah, belum saling dikurangi.
   Future<AgregatJenis> agregatJenis({int? dompetId, String? bulan});
 
+  Future<Map<int, AgregatJenis>> agregatPerDompet();
+
   // Kategori pengeluaran terbesar pada satu bulan, paling banyak `limit` baris.
   Future<List<PeringkatPengeluaran>> topPengeluaran({
     required String bulan,

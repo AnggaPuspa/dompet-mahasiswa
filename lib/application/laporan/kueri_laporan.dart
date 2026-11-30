@@ -13,6 +13,11 @@ class KueriLaporan {
     return hitungSaldo(agregat);
   }
 
+  Future<Map<int, int>> saldoSemuaDompet() async {
+    final agregat = await laporan.agregatPerDompet();
+    return agregat.map((id, jumlah) => MapEntry(id, hitungSaldo(jumlah)));
+  }
+
   // Saldo seluruh dompet, dihitung dengan rumus yang sama seperti saldo satu dompet.
   Future<int> totalSaldoSemuaDompet() async {
     final agregat = await laporan.agregatJenis();
