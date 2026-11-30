@@ -1,13 +1,16 @@
+import 'dart:ui';
+
 import 'package:dompet_mahasiswa/pages/dashboard_page.dart';
 import 'package:dompet_mahasiswa/pages/dompet_list_page.dart';
 import 'package:dompet_mahasiswa/pages/kategori_list_page.dart';
 import 'package:dompet_mahasiswa/pages/transaksi_form_page.dart';
 import 'package:dompet_mahasiswa/theme/app_colors.dart';
-import 'package:dompet_mahasiswa/theme/app_shadows.dart';
 import 'package:dompet_mahasiswa/theme/app_spacing.dart';
 import 'package:dompet_mahasiswa/theme/app_text_styles.dart';
+import 'package:dompet_mahasiswa/utils/app_assets.dart';
 import 'package:dompet_mahasiswa/utils/app_strings.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 
 /// Urutan tab shell. Sama dengan urutan anak [IndexedStack] dan ikon bilah.
 const _tabDashboard = 0;
@@ -69,8 +72,8 @@ class _MainShellState extends State<MainShell> {
 /// Bilah bawah frame Dashboard: empat ikon dan tombol tambah di tengah.
 ///
 /// Urutan visual Figma: Dashboard, Dompet, tambah (Transaksi), Riwayat, Kategori.
-/// Material [NavigationBar] tidak punya tombol tengah, jadi bilah ini disusun sendiri
-/// dengan token yang sama.
+/// Jalurnya bukan persegi. Berkas SVG sudah berisi lekukan di tengah, jadi
+/// tombol tambah tidak menimpa bidang datar.
 class ShellNavigationBar extends StatelessWidget {
   const ShellNavigationBar({
     super.key,
@@ -81,85 +84,110 @@ class ShellNavigationBar extends StatelessWidget {
   final int selectedIndex;
   final ValueChanged<int> onSelected;
 
-  /// Tinggi frame NavigationBar di Figma. Bukan token jarak.
-  static const double frameHeight = 78;
-
-  /// Tinggi jalur putih di bawah tombol tambah. Bukan token jarak.
+  /// Tinggi jalur berwarna. Bagian tombol yang menonjol tidak masuk hitungan
+  /// ini, supaya konten di belakangnya tetap kelihatan.
   static const double trackHeight = 56;
 
-  /// Diameter tombol tambah di frame. Bukan token jarak.
+  /// Diameter lingkaran tombol tambah, tanpa blur.
   static const double fabExtent = 44;
+
+  /// Kanvas elips. Lebih besar dari [fabExtent] karena blur ikut tergambar.
+  static const double fabAssetExtent = 80;
+
+  /// Pusat lingkaran di dalam kanvas. Bukan tengah kanvas: blur di bawah
+  /// lebih panjang, dan gesernya 2 px ke kanan.
+  static const double fabCircleCenterX = 38;
+  static const double fabCircleCenterY = 30;
+
+  /// Jarak antar ikon kiri, dan antar ikon kanan, di frame 375. Bukan token.
+  static const double iconGap = 43;
 
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: AppColors.background,
-      child: SafeArea(
-        top: false,
-        child: SizedBox(
-          height: frameHeight,
-          child: Stack(
-            alignment: Alignment.bottomCenter,
-            clipBehavior: Clip.none,
-            children: [
-              SizedBox(
-                height: trackHeight,
-                width: double.infinity,
-                child: DecoratedBox(
-                  decoration: const BoxDecoration(
-                    color: AppColors.surface,
-                    border: Border(top: BorderSide(color: AppColors.outline)),
-                  ),
-                  child: Row(
-                    children: [
-                      _NavButton(
-                        semanticsId: 'nav_dashboard',
-                        label: AppStrings.dashboard,
-                        selected: selectedIndex == _tabDashboard,
-                        icon: Icons.home_outlined,
-                        selectedIcon: Icons.home_rounded,
-                        onPressed: () => onSelected(_tabDashboard),
+      color: AppColors.transparent,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          SizedBox(
+            height: trackHeight,
+            width: double.infinity,
+            child: LayoutBuilder(
+              builder: (context, constraints) {
+                return Stack(
+                  clipBehavior: Clip.none,
+                  children: [
+                    Positioned.fill(
+                      child: SvgPicture.asset(
+                        AppAssets.navBar,
+                        fit: BoxFit.fill,
+                        excludeFromSemantics: true,
                       ),
-                      _NavButton(
-                        semanticsId: 'nav_dompet',
-                        label: AppStrings.dompet,
-                        selected: selectedIndex == _tabDompet,
-                        icon: Icons.account_balance_wallet_outlined,
-                        selectedIcon: Icons.account_balance_wallet,
-                        onPressed: () => onSelected(_tabDompet),
+                    ),
+                    Positioned.fill(
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: AppSpacing.s32,
+                        ),
+                        child: Row(
+                          children: [
+                            _NavButton(
+                              semanticsId: 'nav_dashboard',
+                              label: AppStrings.dashboard,
+                              selected: selectedIndex == _tabDashboard,
+                              asset: AppAssets.navHome,
+                              onPressed: () => onSelected(_tabDashboard),
+                            ),
+                            const SizedBox(width: iconGap),
+                            _NavButton(
+                              semanticsId: 'nav_dompet',
+                              label: AppStrings.dompet,
+                              selected: selectedIndex == _tabDompet,
+                              asset: AppAssets.navWallet,
+                              onPressed: () => onSelected(_tabDompet),
+                            ),
+                            const Spacer(),
+                            _NavButton(
+                              semanticsId: 'nav_riwayat',
+                              label: AppStrings.riwayat,
+                              selected: selectedIndex == _tabRiwayat,
+                              asset: AppAssets.navDocument,
+                              onPressed: () => onSelected(_tabRiwayat),
+                            ),
+                            const SizedBox(width: iconGap),
+                            _NavButton(
+                              semanticsId: 'nav_kategori',
+                              label: AppStrings.kategori,
+                              selected: selectedIndex == _tabKategori,
+                              asset: AppAssets.navCategory,
+                              onPressed: () => onSelected(_tabKategori),
+                            ),
+                          ],
+                        ),
                       ),
-                      const SizedBox(width: fabExtent),
-                      _NavButton(
-                        semanticsId: 'nav_riwayat',
-                        label: AppStrings.riwayat,
-                        selected: selectedIndex == _tabRiwayat,
-                        icon: Icons.receipt_long_outlined,
-                        selectedIcon: Icons.receipt_long,
-                        onPressed: () => onSelected(_tabRiwayat),
+                    ),
+                    Positioned(
+                      top: -fabCircleCenterY,
+                      left: constraints.maxWidth / 2 - fabCircleCenterX,
+                      child: _AddButton(
+                        onPressed: () => onSelected(_tabTransaksi),
                       ),
-                      _NavButton(
-                        semanticsId: 'nav_kategori',
-                        label: AppStrings.kategori,
-                        selected: selectedIndex == _tabKategori,
-                        icon: Icons.grid_view_outlined,
-                        selectedIcon: Icons.grid_view_rounded,
-                        onPressed: () => onSelected(_tabKategori),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-              Positioned(
-                top: 0,
-                child: _AddButton(
-                  semanticsId: 'nav_transaksi',
-                  selected: selectedIndex == _tabTransaksi,
-                  onPressed: () => onSelected(_tabTransaksi),
-                ),
-              ),
-            ],
+                    ),
+                  ],
+                );
+              },
+            ),
           ),
-        ),
+          // Area gestur di bawah jalur. Warna sama dengan isi SVG supaya
+          // tidak muncul pita putih di HP yang punya inset bawah.
+          const ColoredBox(
+            color: AppColors.primaryTint,
+            child: SafeArea(
+              top: false,
+              child: SizedBox(width: double.infinity),
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -170,8 +198,7 @@ class _NavButton extends StatelessWidget {
     required this.semanticsId,
     required this.label,
     required this.selected,
-    required this.icon,
-    required this.selectedIcon,
+    required this.asset,
     required this.onPressed,
   });
 
@@ -179,66 +206,127 @@ class _NavButton extends StatelessWidget {
   final String semanticsId;
   final String label;
   final bool selected;
-  final IconData icon;
-  final IconData selectedIcon;
+  final String asset;
   final VoidCallback onPressed;
 
   @override
   Widget build(BuildContext context) {
     final color = selected ? AppColors.primary : AppColors.primarySoft;
-    return Expanded(
-      child: Semantics(
-        identifier: semanticsId,
-        child: IconButton(
-          tooltip: label,
-          onPressed: onPressed,
-          icon: Icon(selected ? selectedIcon : icon, color: color),
+    return Semantics(
+      identifier: semanticsId,
+      button: true,
+      child: Tooltip(
+        message: label,
+        child: InkWell(
+          onTap: onPressed,
+          customBorder: const CircleBorder(),
+          child: SizedBox(
+            width: AppSpacing.s24,
+            height: AppSpacing.s24,
+            child: ShellNavIcon(asset: asset, color: color, selected: selected),
+          ),
         ),
       ),
     );
   }
 }
 
-class _AddButton extends StatelessWidget {
-  const _AddButton({
-    required this.semanticsId,
+/// Ikon tab. [color] mengikuti tab yang sedang dipilih.
+class ShellNavIcon extends StatelessWidget {
+  const ShellNavIcon({
+    super.key,
+    required this.asset,
+    required this.color,
     required this.selected,
-    required this.onPressed,
   });
 
-  final String semanticsId;
+  final String asset;
+  final Color color;
   final bool selected;
-  final VoidCallback onPressed;
+
+  /// Bayangan ikon tab yang sedang dipilih. Tombol tambah punya blur
+  /// sendiri di berkas elips, jadi tidak dipakai di sini.
+  static const double _shadowDy = 6;
+  static const double _shadowSigma = 3;
 
   @override
   Widget build(BuildContext context) {
-    return Semantics(
-      identifier: semanticsId,
-      child: Tooltip(
-        message: AppStrings.transaksi,
-        child: DecoratedBox(
-          decoration: BoxDecoration(
-            shape: BoxShape.circle,
-            boxShadow: selected ? AppShadows.primary : AppShadows.hero,
-          ),
-          child: Material(
-            color: AppColors.primary,
-            shape: const CircleBorder(),
-            child: InkWell(
-              customBorder: const CircleBorder(),
-              onTap: onPressed,
-              child: SizedBox(
-                width: ShellNavigationBar.fabExtent,
-                height: ShellNavigationBar.fabExtent,
-                child: Icon(
-                  Icons.add,
-                  color: AppColors.onPrimary,
-                  size: AppSpacing.s28,
-                ),
+    final glyph = SvgPicture.asset(
+      asset,
+      excludeFromSemantics: true,
+      colorFilter: ColorFilter.mode(color, BlendMode.srcIn),
+    );
+    if (!selected) {
+      return glyph;
+    }
+    return Stack(
+      alignment: Alignment.center,
+      clipBehavior: Clip.none,
+      children: [
+        Transform.translate(
+          offset: const Offset(0, _shadowDy),
+          child: ImageFiltered(
+            imageFilter: ImageFilter.blur(
+              sigmaX: _shadowSigma,
+              sigmaY: _shadowSigma,
+            ),
+            child: SvgPicture.asset(
+              asset,
+              excludeFromSemantics: true,
+              colorFilter: ColorFilter.mode(
+                color.withValues(alpha: 0.35),
+                BlendMode.srcIn,
               ),
             ),
           ),
         ),
+        glyph,
+      ],
+    );
+  }
+}
+
+class _AddButton extends StatelessWidget {
+  const _AddButton({required this.onPressed});
+
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      width: ShellNavigationBar.fabAssetExtent,
+      height: ShellNavigationBar.fabAssetExtent,
+      child: Stack(
+        children: [
+          SvgPicture.asset(AppAssets.navFab, excludeFromSemantics: true),
+          Positioned(
+            left:
+                ShellNavigationBar.fabCircleCenterX -
+                ShellNavigationBar.fabExtent / 2,
+            top:
+                ShellNavigationBar.fabCircleCenterY -
+                ShellNavigationBar.fabExtent / 2,
+            width: ShellNavigationBar.fabExtent,
+            height: ShellNavigationBar.fabExtent,
+            child: Semantics(
+              identifier: 'nav_transaksi',
+              button: true,
+              child: Tooltip(
+                message: AppStrings.transaksi,
+                child: InkWell(
+                  customBorder: const CircleBorder(),
+                  onTap: onPressed,
+                  child: Center(
+                    child: SvgPicture.asset(
+                      AppAssets.navAdd,
+                      excludeFromSemantics: true,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }
