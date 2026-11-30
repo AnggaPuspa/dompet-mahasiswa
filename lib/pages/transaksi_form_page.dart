@@ -19,6 +19,22 @@ class TransaksiFormPage extends StatefulWidget {
 }
 
 class _TransaksiFormPageState extends State<TransaksiFormPage> {
+  final _form = GlobalKey<FormState>();
+  static final _integer = RegExp(r'^-?[0-9]+$');
+
+  String? _validateAmount(String? value) {
+    final input = value?.trim() ?? '';
+    if (input.isEmpty) return AppStrings.jumlahWajib;
+    final amount = _integer.hasMatch(input) ? int.tryParse(input) : null;
+    if (amount == null) return AppStrings.jumlahHarusAngka;
+    if (amount <= 0) return AppStrings.jumlahHarusLebihDari0;
+    return null;
+  }
+
+  void _submit() {
+    _form.currentState?.validate();
+  }
+
   late DateTime _date = DateUtils.dateOnly(DateTime.now());
   late final _dateController = TextEditingController(
     text: formatTanggal(_date),
@@ -56,6 +72,7 @@ class _TransaksiFormPageState extends State<TransaksiFormPage> {
                 vertical: AppSpacing.s28,
               ),
               child: Form(
+                key: _form,
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
@@ -67,62 +84,80 @@ class _TransaksiFormPageState extends State<TransaksiFormPage> {
                     ),
                     const SizedBox(height: AppSpacing.s28),
                     Expanded(
-                      child: ListView(
-                        padding: EdgeInsets.zero,
-                        children: [
-                          AppDropdownFormField<int>(
-                            label: AppStrings.dompet,
-                            options: const {},
-                            onChanged: null,
-                            icon: SvgPicture.asset(AppAssets.transaksiDompet),
-                          ),
-                          const SizedBox(height: AppSpacing.s24),
-                          AppDropdownFormField<int>(
-                            label: AppStrings.kategori,
-                            options: const {},
-                            onChanged: null,
-                            icon: SvgPicture.asset(AppAssets.transaksiKategori),
-                          ),
-                          const SizedBox(height: AppSpacing.s24),
-                          const AppTextField(
-                            label: AppStrings.jumlahRupiah,
-                            hint: AppStrings.hintJumlahTransaksi,
-                            keyboardType: TextInputType.number,
-                          ),
-                          const SizedBox(height: AppSpacing.s24),
-                          AppTextField(
-                            label: AppStrings.tanggal,
-                            controller: _dateController,
-                            readOnly: true,
-                            onTap: _pickDate,
-                            prefixIcon: SvgPicture.asset(
-                              AppAssets.transaksiTanggal,
+                      child: SingleChildScrollView(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            AppDropdownFormField<int>(
+                              label: AppStrings.dompet,
+                              options: const {},
+                              onChanged: null,
+                              validator: (value) =>
+                                  value == null ? AppStrings.dompetWajib : null,
+                              icon: SvgPicture.asset(AppAssets.transaksiDompet),
                             ),
-                            suffixIcon: GestureDetector(
+                            const SizedBox(height: AppSpacing.s24),
+                            AppDropdownFormField<int>(
+                              label: AppStrings.kategori,
+                              options: const {},
+                              onChanged: null,
+                              validator: (value) => value == null
+                                  ? AppStrings.kategoriWajib
+                                  : null,
+                              icon: SvgPicture.asset(
+                                AppAssets.transaksiKategori,
+                              ),
+                            ),
+                            const SizedBox(height: AppSpacing.s24),
+                            AppTextField(
+                              label: AppStrings.jumlahRupiah,
+                              hint: AppStrings.hintJumlahTransaksi,
+                              keyboardType: TextInputType.number,
+                              validator: _validateAmount,
+                            ),
+                            const SizedBox(height: AppSpacing.s24),
+                            AppTextField(
+                              label: AppStrings.tanggal,
+                              controller: _dateController,
+                              readOnly: true,
+                              validator: (value) =>
+                                  value == null || value.isEmpty
+                                  ? AppStrings.tanggalWajib
+                                  : null,
                               onTap: _pickDate,
-                              child: SizedBox.square(
-                                dimension: AppSpacing.s24,
-                                child: Center(
-                                  child: SvgPicture.asset(
-                                    AppAssets.transaksiDropdown,
+                              prefixIcon: SvgPicture.asset(
+                                AppAssets.transaksiTanggal,
+                              ),
+                              suffixIcon: GestureDetector(
+                                onTap: _pickDate,
+                                child: SizedBox.square(
+                                  dimension: AppSpacing.s24,
+                                  child: Center(
+                                    child: SvgPicture.asset(
+                                      AppAssets.transaksiDropdown,
+                                    ),
                                   ),
                                 ),
                               ),
                             ),
-                          ),
-                          const SizedBox(height: AppSpacing.s24),
-                          const AppTextField(
-                            label: AppStrings.catatan,
-                            hint: AppStrings.hintCatatan,
-                            maxLines: 3,
-                          ),
-                        ],
+                            const SizedBox(height: AppSpacing.s24),
+                            AppTextField(
+                              label: AppStrings.catatan,
+                              hint: AppStrings.hintCatatan,
+                              maxLines: 3,
+                              validator: (value) =>
+                                  (value?.characters.length ?? 0) > 200
+                                  ? AppStrings.catatanMax200
+                                  : null,
+                            ),
+                          ],
+                        ),
                       ),
                     ),
                     const SizedBox(height: AppSpacing.s28),
-                    const AppButton(
+                    AppButton(
                       label: AppStrings.simpanTransaksi,
-                      onPressed: null,
+                      onPressed: _submit,
                     ),
                   ],
                 ),
