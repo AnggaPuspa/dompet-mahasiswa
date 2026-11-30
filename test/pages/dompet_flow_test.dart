@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:dompet_mahasiswa/database/database_helper.dart';
@@ -121,6 +122,49 @@ void main() {
     await tester.tap(hapus);
     await tester.pumpAndSettle();
     await tester.tap(find.text(AppStrings.hapus));
+    await _tungguWidget(tester, find.text(AppStrings.belumAdaDompet));
+  });
+
+  testWidgets('daftar tetap terlihat selama memuat ulang setelah form', (
+    tester,
+  ) async {
+    await tester.runAsync(
+      () => DatabaseHelper.instance.insertDompet(const Dompet(nama: 'Tunai')),
+    );
+    await tester.pumpWidget(const MaterialApp(home: DompetListPage()));
+    final kartu = find.widgetWithText(AppCard, 'Tunai');
+    await _tungguWidget(tester, kartu);
+    await tester.tap(find.text(AppStrings.tambah));
+    await _tungguWidget(tester, find.byType(TextFormField));
+
+    await tester.runAsync(DatabaseHelper.reset);
+    final lokasi = Completer<String>();
+    DatabaseHelper.pathResolver = () => lokasi.future;
+    tester.state<NavigatorState>(find.byType(Navigator)).pop(true);
+    for (var frame = 0; frame < 15; frame++) {
+      await tester.pump(const Duration(milliseconds: 50));
+    }
+
+    final kartuTerlihat = kartu.evaluate().isNotEmpty;
+    final spinnerTerlihat = find
+        .byType(CircularProgressIndicator)
+        .evaluate()
+        .isNotEmpty;
+    lokasi.completeError(StateError('Gagal buka DB'));
+    await _tungguWidget(tester, find.text(AppStrings.gagalMemuatDompet));
+    expect(kartuTerlihat, isTrue);
+    expect(spinnerTerlihat, isFalse);
+  });
+
+  testWidgets('gagal memuat daftar bisa dicoba lagi', (tester) async {
+    await tester.runAsync(DatabaseHelper.reset);
+    DatabaseHelper.pathResolver = () async => throw StateError('Gagal buka DB');
+    await tester.pumpWidget(const MaterialApp(home: DompetListPage()));
+    await _tungguWidget(tester, find.text(AppStrings.gagalMemuatDompet));
+
+    DatabaseHelper.pathResolver = () async => join(storage.path, 'dompet.db');
+    await tester.runAsync(DatabaseHelper.instance.getAllDompet);
+    await tester.tap(find.text(AppStrings.cobaLagi));
     await _tungguWidget(tester, find.text(AppStrings.belumAdaDompet));
   });
 

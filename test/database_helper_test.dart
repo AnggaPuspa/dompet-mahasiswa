@@ -42,6 +42,7 @@ void main() {
     expect(await db().getTransaksiById(1), isNull);
     expect(await db().getKategoriByJenis('Pemasukan'), isEmpty);
     expect(await db().getSaldoDompet(1), 0);
+    expect(await db().getSaldoSemuaDompet(), isEmpty);
     expect(await db().getTotalSaldoSemuaDompet(), 0);
     expect(await db().getTotalPemasukanBulan('2026-11'), 0);
     expect(await db().getTotalPengeluaranBulan('2026-11'), 0);
@@ -75,6 +76,8 @@ void main() {
       ),
     );
 
+    final kosong = await db().insertDompet(const Dompet(nama: 'Kosong'));
+    expect(await db().getSaldoSemuaDompet(), {dompetId: 30000, kosong: 0});
     expect(await db().getSaldoDompet(dompetId), 30000);
     expect(await db().getTotalSaldoSemuaDompet(), 30000);
     expect(await db().getTotalPemasukanBulan('2026-11'), 50000);
@@ -160,6 +163,7 @@ void main() {
     );
 
     expect(await db().getSaldoDompet(dompetId), -70000);
+    expect(await db().getSaldoSemuaDompet(), {dompetId: -70000});
   });
 
   test('crud dompet dan kategori', () async {
@@ -346,6 +350,7 @@ void main() {
     await DatabaseHelper.reset();
 
     expect(await db().getAllDompet(), hasLength(1));
+    expect(await db().getSaldoSemuaDompet(), {dompetId: 30000});
     expect(await db().getSaldoDompet(dompetId), 30000);
     expect(await db().getTotalSaldoSemuaDompet(), 30000);
   });
