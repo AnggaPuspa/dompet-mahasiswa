@@ -23,6 +23,7 @@ class _DompetFormPageState extends State<DompetFormPage> {
   final _nama = TextEditingController();
   late bool _memuat = widget.id != null;
   bool _menyimpan = false;
+  String? _galatMuat;
 
   @override
   void initState() {
@@ -38,22 +39,33 @@ class _DompetFormPageState extends State<DompetFormPage> {
   }
 
   Future<void> _muat(int id) async {
-    Dompet? dompet;
+    final Dompet? dompet;
     try {
       dompet = await DatabaseHelper.instance.getDompetById(id);
     } catch (_) {
-      dompet = null;
+      if (mounted) _tampilkanGalatMuat(AppStrings.gagalMemuatFormDompet);
+      return;
     }
     if (!mounted) return;
     if (dompet == null) {
-      showErrorSnackbar(context, AppStrings.dompetTidakDitemukan);
-      if (Navigator.canPop(context)) {
-        Navigator.pop(context);
-      }
+      _tampilkanGalatMuat(AppStrings.dompetTidakDitemukan);
       return;
     }
     _nama.text = dompet.nama;
     setState(() => _memuat = false);
+  }
+
+  void _tampilkanGalatMuat(String pesan) {
+    final navigator = Navigator.of(context);
+    if (navigator.canPop()) {
+      showErrorSnackbar(context, pesan);
+      navigator.pop();
+      return;
+    }
+    setState(() {
+      _memuat = false;
+      _galatMuat = pesan;
+    });
   }
 
   String? _validasiNama(String? nilai) {
@@ -66,7 +78,9 @@ class _DompetFormPageState extends State<DompetFormPage> {
   }
 
   Future<void> _simpan() async {
-    if (_memuat || _menyimpan || !_formKey.currentState!.validate()) return;
+    if (_memuat || _menyimpan || _formKey.currentState?.validate() != true) {
+      return;
+    }
 
     FocusScope.of(context).unfocus();
     setState(() => _menyimpan = true);
@@ -97,39 +111,51 @@ class _DompetFormPageState extends State<DompetFormPage> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        leading: const AppBackButton(),
-        title: Text(
-          widget.id == null ? AppStrings.tambahDompet : AppStrings.ubahDompet,
+    final galatMuat = _galatMuat;
+    return PopScope<bool>(
+      canPop: !_menyimpan,
+      child: Scaffold(
+        appBar: AppBar(
+          leading: AppBackButton(enabled: !_menyimpan),
+          title: Text(
+            widget.id == null ? AppStrings.tambahDompet : AppStrings.ubahDompet,
+          ),
         ),
-      ),
-      body: _memuat
-          ? const Center(child: CircularProgressIndicator())
-          : SafeArea(
-              child: Form(
-                key: _formKey,
-                child: ListView(
+        body: _memuat
+            ? const Center(child: CircularProgressIndicator())
+            : galatMuat != null
+            ? Center(
+                child: Padding(
                   padding: AppSpacing.pad16,
-                  children: [
-                    AppTextField(
-                      controller: _nama,
-                      enabled: !_menyimpan,
-                      label: AppStrings.namaDompet,
-                      hint: AppStrings.hintNamaDompet,
-                      textInputAction: TextInputAction.done,
-                      validator: _validasiNama,
-                    ),
-                    const SizedBox(height: AppSpacing.s24),
-                    AppButton(
-                      label: AppStrings.simpan,
-                      isLoading: _menyimpan,
-                      onPressed: _simpan,
-                    ),
-                  ],
+                  child: Text(galatMuat, textAlign: TextAlign.center),
+                ),
+              )
+            : SafeArea(
+                child: Form(
+                  key: _formKey,
+                  child: ListView(
+                    padding: AppSpacing.pad16,
+                    children: [
+                      AppTextField(
+                        identifier: 'dompet_nama',
+                        controller: _nama,
+                        enabled: !_menyimpan,
+                        label: AppStrings.namaDompet,
+                        hint: AppStrings.hintNamaDompet,
+                        textInputAction: TextInputAction.done,
+                        validator: _validasiNama,
+                      ),
+                      const SizedBox(height: AppSpacing.s24),
+                      AppButton(
+                        label: AppStrings.simpan,
+                        isLoading: _menyimpan,
+                        onPressed: _simpan,
+                      ),
+                    ],
+                  ),
                 ),
               ),
-            ),
+      ),
     );
   }
 }

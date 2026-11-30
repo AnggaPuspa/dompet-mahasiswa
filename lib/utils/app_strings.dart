@@ -2,6 +2,7 @@
 // Halaman tidak menulis kalimat sendiri, supaya kata yang sama tidak tersebar.
 abstract final class AppStrings {
   static const String dompetTidakDitemukan = 'Dompet tidak ditemukan.';
+  static const String gagalMemuatFormDompet = 'Gagal memuat form dompet.';
   static const String gagalMenyimpanDompet = 'Gagal menyimpan dompet.';
   static String konfirmasiHapusDompet(String nama) =>
       'Dompet "$nama" akan dihapus. Lanjutkan?';
