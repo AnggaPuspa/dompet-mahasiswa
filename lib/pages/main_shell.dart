@@ -1,12 +1,11 @@
 import 'package:dompet_mahasiswa/pages/dashboard_page.dart';
-import 'package:dompet_mahasiswa/pages/dompet_form_page.dart';
+import 'package:dompet_mahasiswa/pages/dompet_list_page.dart';
 import 'package:dompet_mahasiswa/pages/kategori_list_page.dart';
 import 'package:dompet_mahasiswa/theme/app_colors.dart';
 import 'package:dompet_mahasiswa/theme/app_shadows.dart';
 import 'package:dompet_mahasiswa/theme/app_spacing.dart';
 import 'package:dompet_mahasiswa/theme/app_text_styles.dart';
 import 'package:dompet_mahasiswa/utils/app_strings.dart';
-import 'package:dompet_mahasiswa/widgets/app_button.dart';
 import 'package:flutter/material.dart';
 
 /// Urutan tab shell. Sama dengan urutan anak [IndexedStack] dan ikon bilah.
@@ -46,7 +45,7 @@ class _MainShellState extends State<MainShell> {
             onLihatRiwayat: () => _select(_tabRiwayat),
             onOpenDompet: () => _select(_tabDompet),
           ),
-          const _DompetTab(),
+          const DompetListPage(),
           const _PlaceholderTab(title: AppStrings.transaksi),
           const _PlaceholderTab(title: AppStrings.riwayat),
           const KategoriListPage(),
@@ -255,42 +254,6 @@ class _PlaceholderTab extends StatelessWidget {
             style: AppTextStyles.body.copyWith(color: AppColors.textMuted),
             textAlign: TextAlign.center,
           ),
-        ),
-      ),
-    );
-  }
-}
-
-/// Daftar dompet (#5) belum ada. Tab ini membuka form yang sudah ada.
-class _DompetTab extends StatelessWidget {
-  const _DompetTab();
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: const Text(AppStrings.dompet)),
-      body: Padding(
-        padding: AppSpacing.pad20,
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Text(
-              AppStrings.halamanBelumSiap,
-              style: AppTextStyles.body.copyWith(color: AppColors.textMuted),
-              textAlign: TextAlign.center,
-            ),
-            const SizedBox(height: AppSpacing.s20),
-            AppButton(
-              label: AppStrings.tambahDompet,
-              onPressed: () {
-                Navigator.of(context).push(
-                  MaterialPageRoute<void>(
-                    builder: (_) => const DompetFormPage(),
-                  ),
-                );
-              },
-            ),
-          ],
         ),
       ),
     );
