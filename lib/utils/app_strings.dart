@@ -1,6 +1,13 @@
 // Semua teks yang pengguna lihat ada di sini.
 // Halaman tidak menulis kalimat sendiri, supaya kata yang sama tidak tersebar.
 abstract final class AppStrings {
+  static const String dompetTidakDitemukan = 'Dompet tidak ditemukan.';
+  static const String gagalMenyimpanDompet = 'Gagal menyimpan dompet.';
+  static String konfirmasiHapusDompet(String nama) =>
+      'Dompet "$nama" akan dihapus. Lanjutkan?';
+  static const String belumAdaDompetPesan =
+      'Tambah dompet dulu, misalnya Tunai, Bank, atau E-wallet.';
+  static const String gagalMenghapusDompet = 'Gagal menghapus dompet.';
   static const String appName = 'Dompet Mahasiswa';
   static const String placeholderBody = 'Dompet Mahasiswa';
 

@@ -59,6 +59,7 @@ void main() {
     expect(_iconColor(tester, AppStrings.dompet), AppColors.primary);
     expect(_iconColor(tester, AppStrings.dashboard), AppColors.primarySoft);
 
+    await _waitFor(tester, find.text(AppStrings.belumAdaDompet));
     await tester.tap(find.text(AppStrings.tambahDompet));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 300));
