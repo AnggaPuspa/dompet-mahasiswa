@@ -21,6 +21,16 @@ abstract final class AppAssets {
   static const transaksiTanggal = '$_icons/transaksi_tanggal.svg';
   static const transaksiDropdown = '$_icons/transaksi_dropdown.svg';
 
+  /// Ikon dan bentuk bilah NavigationBar. Ukuran di dalam berkas jangan diubah:
+  /// elips sudah membawa bayangannya sendiri.
+  static const navBar = '$_icons/nav_bar.svg';
+  static const navFab = '$_icons/nav_fab.svg';
+  static const navAdd = '$_icons/nav_add.svg';
+  static const navHome = '$_icons/nav_home.svg';
+  static const navWallet = '$_icons/nav_wallet.svg';
+  static const navDocument = '$_icons/nav_document.svg';
+  static const navCategory = '$_icons/nav_category.svg';
+
   /// Ilustrasi daftar kosong. Sumber dan lisensi ada di
   /// assets/lottie/empty_state.LICENSE.txt.
   static const emptyState = 'assets/lottie/empty_state.json';
