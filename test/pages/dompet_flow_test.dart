@@ -121,6 +121,7 @@ void main() {
     await _tungguWidget(tester, find.text(AppStrings.gagalMemuatDompet));
 
     DatabaseHelper.pathResolver = () async => join(storage.path, 'dompet.db');
+    await tester.runAsync(DatabaseHelper.instance.getAllDompet);
     await tester.tap(find.text(AppStrings.cobaLagi));
     await _tungguWidget(tester, find.text(AppStrings.belumAdaDompet));
   });
