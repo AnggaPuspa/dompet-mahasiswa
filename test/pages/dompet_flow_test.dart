@@ -86,30 +86,32 @@ void main() {
   testWidgets('daftar tetap terlihat selama memuat ulang setelah form', (
     tester,
   ) async {
-    final id = await tester.runAsync(
+    await tester.runAsync(
       () => DatabaseHelper.instance.insertDompet(const Dompet(nama: 'Tunai')),
     );
-    expect(id, isNotNull);
     await tester.pumpWidget(const MaterialApp(home: DompetListPage()));
     final kartu = find.widgetWithText(AppCard, 'Tunai');
     await _tungguWidget(tester, kartu);
     await tester.tap(find.text(AppStrings.tambah));
     await _tungguWidget(tester, find.byType(TextFormField));
 
-    await tester.runAsync(() async {
-      await DatabaseHelper.instance.updateDompet(Dompet(id: id, nama: 'Bank'));
-      await DatabaseHelper.reset();
-    });
+    await tester.runAsync(DatabaseHelper.reset);
     final lokasi = Completer<String>();
     DatabaseHelper.pathResolver = () => lokasi.future;
     tester.state<NavigatorState>(find.byType(Navigator)).pop(true);
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 350));
+    for (var frame = 0; frame < 15; frame++) {
+      await tester.pump(const Duration(milliseconds: 50));
+    }
 
-    expect(kartu, findsOneWidget);
-    expect(find.byType(CircularProgressIndicator), findsNothing);
-    lokasi.complete(join(storage.path, 'dompet.db'));
-    await _tungguWidget(tester, find.widgetWithText(AppCard, 'Bank'));
+    final kartuTerlihat = kartu.evaluate().isNotEmpty;
+    final spinnerTerlihat = find
+        .byType(CircularProgressIndicator)
+        .evaluate()
+        .isNotEmpty;
+    lokasi.completeError(StateError('Gagal buka DB'));
+    await _tungguWidget(tester, find.text(AppStrings.gagalMemuatDompet));
+    expect(kartuTerlihat, isTrue);
+    expect(spinnerTerlihat, isFalse);
   });
 
   testWidgets('gagal memuat daftar bisa dicoba lagi', (tester) async {
