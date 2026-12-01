@@ -154,6 +154,10 @@ abstract final class AppStrings {
 
   static String labelNominal(String label, String nominal) => '$label $nominal';
 
+  /// Label pendek di kartu budget. Kata panjang menutup angka.
+  static const String masuk = 'Masuk';
+  static const String keluar = 'Keluar';
+
   static String totalNominal(String nominal) => '$total $nominal';
 
   static String nominalBulanIni(String nominal) => '$nominal · $bulanIni';
