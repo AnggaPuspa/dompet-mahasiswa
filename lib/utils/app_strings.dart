@@ -31,6 +31,7 @@ abstract final class AppStrings {
   static const String simpanTransaksi = 'Simpan Transaksi';
   static const String ubahTransaksi = 'Ubah Transaksi';
   static const String simpan = 'Simpan';
+  static const String simpanPerubahan = 'Simpan Perubahan';
   static const String batal = 'Batal';
   static const String hapus = 'Hapus';
   static const String ubah = 'Ubah';
@@ -41,6 +42,7 @@ abstract final class AppStrings {
   static const String mengerti = 'Mengerti';
 
   static const String namaDompet = 'Nama Dompet';
+  static const String saldoSaatIni = 'Saldo saat ini · dihitung otomatis';
   static const String hintNamaDompet = 'Contoh: Tunai, Bank, E-wallet';
   static const String namaKategori = 'Nama Kategori';
   static const String hintNamaKategori = 'Contoh: Makan & Minum';
