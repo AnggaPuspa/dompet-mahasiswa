@@ -49,18 +49,10 @@ void main() {
       find.text(AppStrings.totalNominal(formatRupiah(3475000))),
       findsOneWidget,
     );
-    expect(
-      find.text(
-        AppStrings.labelNominal(AppStrings.pemasukan, formatRupiah(2500000)),
-      ),
-      findsOneWidget,
-    );
-    expect(
-      find.text(
-        AppStrings.labelNominal(AppStrings.pengeluaran, formatRupiah(1240000)),
-      ),
-      findsOneWidget,
-    );
+    expect(find.text(AppStrings.masuk), findsOneWidget);
+    expect(find.text(formatRupiah(2500000)), findsOneWidget);
+    expect(find.text(AppStrings.keluar), findsOneWidget);
+    expect(find.text(formatRupiah(1240000)), findsOneWidget);
     expect(find.text('50%'), findsOneWidget);
     expect(find.text('Tunai'), findsOneWidget);
     expect(find.text(formatRupiah(350000)), findsOneWidget);
@@ -223,12 +215,7 @@ void main() {
 
     expect(find.text(AppStrings.belumAdaData), findsNothing);
     expect(find.text(AppStrings.belumAdaPengeluaranBulanIni), findsOneWidget);
-    expect(
-      find.text(
-        AppStrings.labelNominal(AppStrings.pemasukan, formatRupiah(80000)),
-      ),
-      findsOneWidget,
-    );
+    expect(find.text(AppStrings.masuk), findsOneWidget);
     expect(
       find.text(AppStrings.totalNominal(formatRupiah(80000))),
       findsOneWidget,
