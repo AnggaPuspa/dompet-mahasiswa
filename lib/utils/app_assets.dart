@@ -32,6 +32,15 @@ abstract final class AppAssets {
   static const navDocument = '$_icons/nav_document.svg';
   static const navCategory = '$_icons/nav_category.svg';
 
+  static const _maskot = 'assets/maskot/budget-card';
+
+  /// Maskot kartu budget. Path-nya berkas 1x.
+  /// Flutter sendiri yang mengambil 2.0x atau 3.0x sesuai layar.
+  static const maskotDadah = '$_maskot/dadah.png';
+  static const maskotSantai = '$_maskot/santai.png';
+  static const maskotWaspada = '$_maskot/waspada.png';
+  static const maskotPanik = '$_maskot/panik.png';
+
   static const splashArrow = '$_splash/arrow.svg';
 
   /// Karakter splash. Gerakannya ada di dalam berkas, bukan di layar.
