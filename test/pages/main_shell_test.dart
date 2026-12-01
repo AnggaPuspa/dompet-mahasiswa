@@ -42,6 +42,11 @@ void main() {
     addTearDown(tester.view.resetDevicePixelRatio);
 
     await tester.runAsync(() => tester.pumpWidget(const DompetMahasiswaApp()));
+    await tester.runAsync(() async {
+      await tester.tap(find.text(AppStrings.mulaiSekarang));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+    });
     await _waitFor(tester, find.text(AppStrings.belumAdaData));
 
     expect(find.bySemanticsIdentifier('nav_dashboard'), findsOneWidget);
