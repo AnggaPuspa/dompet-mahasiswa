@@ -1,6 +1,8 @@
 import 'package:dompet_mahasiswa/domain/value_objects/jenis_kategori.dart';
+import 'package:dompet_mahasiswa/theme/app_spacing.dart';
 import 'package:dompet_mahasiswa/utils/app_strings.dart';
 import 'package:dompet_mahasiswa/widgets/app_dropdown_form_field.dart';
+import 'package:dompet_mahasiswa/widgets/icon_tile.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../support/pump_app.dart';
@@ -22,6 +24,28 @@ void main() {
 
     expect(host.currentState!.jenis, JenisKategori.pengeluaran);
     expect(find.text(AppStrings.pengeluaran), findsWidgets);
+  });
+
+  testWidgets('ikon leading tetap persegi meski field tinggi dua baris', (
+    tester,
+  ) async {
+    await pumpApp(
+      tester,
+      AppDropdownFormField<JenisKategori>(
+        label: AppStrings.jenis,
+        initialValue: JenisKategori.pemasukan,
+        icon: const Icon(Icons.account_balance_wallet_outlined),
+        onChanged: (_) {},
+        options: const {
+          JenisKategori.pemasukan: AppStrings.pemasukan,
+          JenisKategori.pengeluaran: AppStrings.pengeluaran,
+        },
+      ),
+    );
+
+    final size = tester.getSize(find.byType(IconTile));
+    expect(size.width, size.height);
+    expect(size, const Size.square(AppSpacing.s24));
   });
 
   testWidgets('validator menampilkan pesan wajib', (tester) async {
