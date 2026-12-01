@@ -35,8 +35,8 @@ class WidgetGallery extends StatelessWidget {
             const SizedBox(height: AppSpacing.s16),
             HeroCard(
               caption: AppStrings.pengeluaranBulanIni,
-              line1: AppStrings.pemasukan,
-              line2: AppStrings.pengeluaran,
+              masuk: formatRupiah(0),
+              keluar: formatRupiah(0),
               buttonLabel: AppStrings.lihatRiwayat,
               percent: 42,
               onButtonPressed: () {},

@@ -10,6 +10,9 @@ abstract final class AppStrings {
       'Tambah dompet dulu, misalnya Tunai, Bank, atau E-wallet.';
   static const String gagalMenghapusDompet = 'Gagal menghapus dompet.';
   static const String appName = 'Dompet Mahasiswa';
+  static const String splashRingkas =
+      'Atur keuangan kuliahmu. Catat uang masuk dan keluar, dan pantau saldo semua dompetmu.';
+  static const String mulaiSekarang = 'Mulai Sekarang';
   static const String placeholderBody = 'Dompet Mahasiswa';
 
   static const String dashboard = 'Dashboard';
@@ -38,7 +41,7 @@ abstract final class AppStrings {
   static const String mengerti = 'Mengerti';
 
   static const String namaDompet = 'Nama Dompet';
-  static const String hintNamaDompet = 'Contoh: Dompet Utama';
+  static const String hintNamaDompet = 'Contoh: Tunai, Bank, E-wallet';
   static const String namaKategori = 'Nama Kategori';
   static const String hintNamaKategori = 'Contoh: Makan & Minum';
   static const String jenis = 'Jenis';
@@ -153,6 +156,10 @@ abstract final class AppStrings {
   static String budgetTerpakaiBulan(String bulan) => '$budgetTerpakai · $bulan';
 
   static String labelNominal(String label, String nominal) => '$label $nominal';
+
+  /// Label pendek di kartu budget. Kata panjang menutup angka.
+  static const String masuk = 'Masuk';
+  static const String keluar = 'Keluar';
 
   static String totalNominal(String nominal) => '$total $nominal';
 

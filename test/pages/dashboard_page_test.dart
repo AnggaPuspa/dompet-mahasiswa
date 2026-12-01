@@ -43,24 +43,21 @@ void main() {
         ),
       ),
     );
+    await tester.runAsync(() async {
+      await tester.tap(find.text(AppStrings.mulaiSekarang));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+    });
     await _waitFor(tester, find.text('Makan & Minum'));
 
     expect(
       find.text(AppStrings.totalNominal(formatRupiah(3475000))),
       findsOneWidget,
     );
-    expect(
-      find.text(
-        AppStrings.labelNominal(AppStrings.pemasukan, formatRupiah(2500000)),
-      ),
-      findsOneWidget,
-    );
-    expect(
-      find.text(
-        AppStrings.labelNominal(AppStrings.pengeluaran, formatRupiah(1240000)),
-      ),
-      findsOneWidget,
-    );
+    expect(find.text(AppStrings.masuk), findsOneWidget);
+    expect(find.text(formatRupiah(2500000)), findsOneWidget);
+    expect(find.text(AppStrings.keluar), findsOneWidget);
+    expect(find.text(formatRupiah(1240000)), findsOneWidget);
     expect(find.text('50%'), findsOneWidget);
     expect(find.text('Tunai'), findsOneWidget);
     expect(find.text(formatRupiah(350000)), findsOneWidget);
@@ -127,6 +124,11 @@ void main() {
         ),
       ),
     );
+    await tester.runAsync(() async {
+      await tester.tap(find.text(AppStrings.mulaiSekarang));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+    });
     await _waitFor(tester, find.text(AppStrings.belumAdaData));
 
     expect(find.text(AppStrings.pesanDashboardKosong), findsOneWidget);
@@ -223,12 +225,7 @@ void main() {
 
     expect(find.text(AppStrings.belumAdaData), findsNothing);
     expect(find.text(AppStrings.belumAdaPengeluaranBulanIni), findsOneWidget);
-    expect(
-      find.text(
-        AppStrings.labelNominal(AppStrings.pemasukan, formatRupiah(80000)),
-      ),
-      findsOneWidget,
-    );
+    expect(find.text(AppStrings.masuk), findsOneWidget);
     expect(
       find.text(AppStrings.totalNominal(formatRupiah(80000))),
       findsOneWidget,

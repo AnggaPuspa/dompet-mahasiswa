@@ -234,27 +234,14 @@ class _DashboardBody extends StatelessWidget {
       children: [
         const _Header(),
         const SizedBox(height: AppSpacing.s24),
-        SizedBox(
-          height: HeroCard.frameHeight,
-          width: double.infinity,
-          child: FittedBox(
-            fit: BoxFit.scaleDown,
-            alignment: Alignment.centerLeft,
-            child: HeroCard(
-              caption: AppStrings.budgetTerpakaiBulan(bulan),
-              line1: AppStrings.labelNominal(
-                AppStrings.pemasukan,
-                formatRupiah(data.pemasukan),
-              ),
-              line2: AppStrings.labelNominal(
-                AppStrings.pengeluaran,
-                formatRupiah(data.pengeluaran),
-              ),
-              buttonLabel: AppStrings.lihatRiwayat,
-              percent: _persen(data.pengeluaran, data.pemasukan),
-              onButtonPressed: onLihatRiwayat,
-            ),
-          ),
+        HeroCard(
+          caption: AppStrings.budgetTerpakaiBulan(bulan),
+          masuk: formatRupiah(data.pemasukan),
+          keluar: formatRupiah(data.pengeluaran),
+          buttonLabel: AppStrings.lihatRiwayat,
+          percent: _persenBudget(data.pengeluaran, data.pemasukan),
+          tanpaData: data.pemasukan <= 0 && data.pengeluaran <= 0,
+          onButtonPressed: onLihatRiwayat,
         ),
         const SizedBox(height: AppSpacing.s24),
         _SectionTitle(
@@ -570,6 +557,16 @@ class _RingPainter extends CustomPainter {
   bool shouldRepaint(covariant _RingPainter oldDelegate) {
     return oldDelegate.percent != percent || oldDelegate.color != color;
   }
+}
+
+int _persenBudget(int pengeluaran, int pemasukan) {
+  if (pemasukan <= 0 && pengeluaran <= 0) {
+    return 0;
+  }
+  if (pemasukan <= 0) {
+    return 100;
+  }
+  return _persen(pengeluaran, pemasukan);
 }
 
 int _persen(int bagian, int seluruh) {

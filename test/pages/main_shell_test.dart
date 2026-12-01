@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:dompet_mahasiswa/database/database_helper.dart';
 import 'package:dompet_mahasiswa/main.dart';
+import 'package:dompet_mahasiswa/pages/main_shell.dart';
 import 'package:dompet_mahasiswa/theme/app_colors.dart';
 import 'package:dompet_mahasiswa/utils/app_strings.dart';
 import 'package:dompet_mahasiswa/widgets/app_text_field.dart';
@@ -42,6 +43,11 @@ void main() {
     addTearDown(tester.view.resetDevicePixelRatio);
 
     await tester.runAsync(() => tester.pumpWidget(const DompetMahasiswaApp()));
+    await tester.runAsync(() async {
+      await tester.tap(find.text(AppStrings.mulaiSekarang));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+    });
     await _waitFor(tester, find.text(AppStrings.belumAdaData));
 
     expect(find.bySemanticsIdentifier('nav_dashboard'), findsOneWidget);
@@ -118,10 +124,13 @@ void main() {
 }
 
 Color _iconColor(WidgetTester tester, String tooltip) {
-  final icon = tester.widget<Icon>(
-    find.descendant(of: find.byTooltip(tooltip), matching: find.byType(Icon)),
+  final icon = tester.widget<ShellNavIcon>(
+    find.descendant(
+      of: find.byTooltip(tooltip),
+      matching: find.byType(ShellNavIcon),
+    ),
   );
-  return icon.color!;
+  return icon.color;
 }
 
 Future<void> _drain(WidgetTester tester) async {

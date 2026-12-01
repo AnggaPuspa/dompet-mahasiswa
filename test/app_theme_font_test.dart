@@ -79,6 +79,11 @@ void main() {
     });
 
     await tester.runAsync(() => tester.pumpWidget(const DompetMahasiswaApp()));
+    await tester.runAsync(() async {
+      await tester.tap(find.text(AppStrings.mulaiSekarang));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+    });
 
     for (var attempt = 0; attempt < 100; attempt++) {
       await tester.runAsync(

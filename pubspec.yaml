@@ -89,6 +89,8 @@ flutter:
     - assets/kategori/
     - assets/lottie/
     - assets/icons/
+    - assets/splash/
+    - assets/maskot/budget-card/
 
   # Family harus sama dengan AppTextStyles.fontFamily.
   fonts:
