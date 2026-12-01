@@ -1,10 +1,14 @@
+import 'package:dompet_mahasiswa/infrastructure/persistence/isi_data_contoh.dart';
 import 'package:dompet_mahasiswa/pages/splash_page.dart';
 import 'package:dompet_mahasiswa/theme/app_theme.dart';
 import 'package:dompet_mahasiswa/utils/app_strings.dart';
 import 'package:flutter/material.dart';
 
-void main() {
-  // Database tidak dibuka di sini. Koneksi baru dibuat saat data pertama diminta.
+void main() async {
+  // Path dokumen Android belum siap sebelum binding ini.
+  WidgetsFlutterBinding.ensureInitialized();
+  // Sekali, dan hanya bila berkas masih kosong. Layar pertama jadi ada isinya.
+  await isiDataContohJikaKosong();
   runApp(const DompetMahasiswaApp());
 }
 
