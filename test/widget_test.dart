@@ -36,6 +36,11 @@ void main() {
     addTearDown(dispatcher.clearAccessibilityFeaturesTestValue);
 
     await tester.runAsync(() => tester.pumpWidget(const DompetMahasiswaApp()));
+    await tester.runAsync(() async {
+      await tester.tap(find.text(AppStrings.mulaiSekarang));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+    });
 
     expect(find.byTooltip(AppStrings.dashboard), findsOneWidget);
     expect(find.byTooltip(AppStrings.riwayat), findsOneWidget);

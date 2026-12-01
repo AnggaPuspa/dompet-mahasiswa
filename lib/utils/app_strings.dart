@@ -10,6 +10,9 @@ abstract final class AppStrings {
       'Tambah dompet dulu, misalnya Tunai, Bank, atau E-wallet.';
   static const String gagalMenghapusDompet = 'Gagal menghapus dompet.';
   static const String appName = 'Dompet Mahasiswa';
+  static const String splashRingkas =
+      'Atur keuangan kuliahmu. Catat uang masuk dan keluar, dan pantau saldo semua dompetmu.';
+  static const String mulaiSekarang = 'Mulai Sekarang';
   static const String placeholderBody = 'Dompet Mahasiswa';
 
   static const String dashboard = 'Dashboard';
