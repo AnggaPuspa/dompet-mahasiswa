@@ -31,11 +31,27 @@ class MainShell extends StatefulWidget {
 class _MainShellState extends State<MainShell> {
   int _index = _tabDashboard;
 
+  int _dashboardRevision = 0;
+
+  Future<void> _openTransaction() async {
+    final saved = await Navigator.of(context).push<bool>(
+      MaterialPageRoute(
+        builder: (_) => TransaksiFormPage(
+          onOpenWallets: () => _select(_tabDompet),
+          onOpenCategories: () => _select(_tabKategori),
+        ),
+      ),
+    );
+    if (!mounted || saved != true) return;
+    setState(() {
+      _index = _tabDashboard;
+      _dashboardRevision++;
+    });
+  }
+
   void _select(int index) {
     if (index == _tabTransaksi) {
-      Navigator.of(context).push(
-        MaterialPageRoute<void>(builder: (_) => const TransaksiFormPage()),
-      );
+      _openTransaction();
       return;
     }
     if (index == _index) {
@@ -51,6 +67,7 @@ class _MainShellState extends State<MainShell> {
         index: _index,
         children: [
           DashboardPage(
+            key: ValueKey(_dashboardRevision),
             isActive: _index == _tabDashboard,
             onLihatRiwayat: () => _select(_tabRiwayat),
             onOpenDompet: () => _select(_tabDompet),

@@ -118,21 +118,27 @@ abstract final class AppStrings {
       'Tidak ada transaksi untuk filter ini';
   static const String belumAdaPengeluaranBulanIni =
       'Belum ada pengeluaran bulan ini';
-  static const String belumBisaCatatTransaksi =
-      'Tambahkan dompet dan kategori dulu untuk mencatat transaksi.';
+  static const String belumBisaCatatTransaksi = 'Belum bisa mencatat transaksi';
+  static const String prasyaratCatatTransaksi =
+      'Tambah minimal 1 dompet dan 1 kategori lebih dulu.';
   static const String gagalMemuatDashboard = 'Gagal memuat dashboard';
   static const String gagalMemuatDompet = 'Gagal memuat daftar dompet';
   static const String gagalMemuatKategori = 'Gagal memuat daftar kategori';
   static const String gagalMemuatRiwayat = 'Gagal memuat riwayat';
-  static const String gagalMemuatFormTransaksi = 'Gagal memuat form transaksi';
+  static const String gagalMemuatFormTransaksi = 'Gagal memuat form transaksi.';
   static const String dompetDisimpan = 'Dompet berhasil disimpan';
   static const String dompetDiperbarui = 'Dompet berhasil diperbarui';
   static const String dompetDihapus = 'Dompet berhasil dihapus';
   static const String kategoriDisimpan = 'Kategori berhasil disimpan';
   static const String kategoriDiperbarui = 'Kategori berhasil diperbarui';
   static const String kategoriDihapus = 'Kategori berhasil dihapus';
-  static const String transaksiDisimpan = 'Transaksi berhasil disimpan';
-  static const String transaksiDiperbarui = 'Transaksi berhasil diperbarui';
+  static const String gagalMenyimpanTransaksi = 'Gagal menyimpan transaksi.';
+  static String saldoDompetTidakCukup(String saldo) =>
+      'Saldo dompet tidak cukup. Saldo tersedia: $saldo.';
+  static String opsiKategoriTransaksi(String nama, String jenis) =>
+      '$nama · $jenis';
+  static const String transaksiDisimpan = 'Transaksi disimpan.';
+  static const String transaksiDiperbarui = 'Transaksi diperbarui.';
   static const String transaksiDihapus = 'Transaksi berhasil dihapus';
 
   static const String totalSaldo = 'Total Saldo';
