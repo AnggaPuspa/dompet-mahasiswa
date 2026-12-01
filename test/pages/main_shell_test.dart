@@ -1,6 +1,8 @@
 import 'dart:io';
 
 import 'package:dompet_mahasiswa/database/database_helper.dart';
+import 'package:dompet_mahasiswa/domain/entities/dompet.dart';
+import 'package:dompet_mahasiswa/domain/entities/kategori.dart';
 import 'package:dompet_mahasiswa/main.dart';
 import 'package:dompet_mahasiswa/pages/main_shell.dart';
 import 'package:dompet_mahasiswa/theme/app_colors.dart';
@@ -79,11 +81,31 @@ void main() {
 
     await tester.tap(find.byTooltip(AppStrings.transaksi));
     await tester.pump();
+    await _waitFor(tester, find.text(AppStrings.belumBisaCatatTransaksi));
+    expect(find.text(AppStrings.prasyaratCatatTransaksi), findsOneWidget);
+    expect(find.text(AppStrings.simpanTransaksi), findsNothing);
+    await tester.tap(find.text(AppStrings.dompet));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(find.widgetWithText(AppBar, AppStrings.dompet), findsOneWidget);
+
+    late int walletId;
+    late int categoryId;
+    await tester.runAsync(() async {
+      walletId = await DatabaseHelper.instance.insertDompet(
+        const Dompet(nama: 'Tunai'),
+      );
+      categoryId = await DatabaseHelper.instance.insertKategori(
+        Kategori(nama: 'Gaji', jenis: AppStrings.pemasukan),
+      );
+      await tester.tap(find.byTooltip(AppStrings.transaksi));
+    });
+    await tester.pump();
     await tester.pump(const Duration(milliseconds: 300));
     expect(find.text(AppStrings.tambahTransaksi), findsOneWidget);
+    await _waitFor(tester, find.text(AppStrings.jumlahRupiah));
     expect(find.text(AppStrings.dompet), findsOneWidget);
     expect(find.text(AppStrings.kategori), findsOneWidget);
-    expect(find.text(AppStrings.jumlahRupiah), findsOneWidget);
     expect(find.text(AppStrings.catatan), findsOneWidget);
     expect(find.text(AppStrings.simpanTransaksi), findsOneWidget);
 
@@ -101,6 +123,10 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 300));
     expect(find.text(AppStrings.tambahTransaksi), findsNothing);
+    await tester.runAsync(() async {
+      await DatabaseHelper.instance.deleteDompet(walletId);
+      await DatabaseHelper.instance.deleteKategori(categoryId);
+    });
 
     await tester.tap(find.byTooltip(AppStrings.riwayat));
     await tester.pump();

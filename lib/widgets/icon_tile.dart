@@ -49,14 +49,16 @@ class IconTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: _background,
-        borderRadius: borderRadius ?? AppRadius.smAll,
-      ),
-      child: SizedBox(
-        width: _extent,
-        height: _extent,
+    // SizedBox di luar supaya latar tidak ikut meregang bila induk
+    // memberi batasan tinggi ketat (mis. prefixIcon InputDecoration).
+    return SizedBox(
+      width: _extent,
+      height: _extent,
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          color: _background,
+          borderRadius: borderRadius ?? AppRadius.smAll,
+        ),
         child: IconTheme(
           data: IconThemeData(color: _foreground, size: _glyphExtent),
           child: Center(

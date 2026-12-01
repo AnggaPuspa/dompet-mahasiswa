@@ -36,6 +36,11 @@ class AppDropdownFormField<T> extends StatelessWidget {
   /// Lebar frame Figma FormField/Select. Di form, field mengisi lebar induk.
   static const double frameWidth = 331;
 
+  /// Lebar slot prefix: padding kiri-kanan + tile 24. Tanpa ini
+  /// [InputDecoration.prefixIcon] meregang vertikal mengikuti tinggi field.
+  static const double prefixIconWidth =
+      AppSpacing.s12 + IconTile.frameExtent + AppSpacing.s12;
+
   @override
   Widget build(BuildContext context) {
     return DecoratedBox(
@@ -79,6 +84,10 @@ class AppDropdownFormField<T> extends StatelessWidget {
             AppSpacing.s8,
             AppSpacing.s12,
             AppSpacing.s8,
+          ),
+          prefixIconConstraints: const BoxConstraints.tightFor(
+            width: prefixIconWidth,
+            height: IconTile.frameExtent,
           ),
           prefixIcon: icon == null
               ? null
