@@ -41,7 +41,7 @@ abstract final class AppStrings {
   static const String mengerti = 'Mengerti';
 
   static const String namaDompet = 'Nama Dompet';
-  static const String hintNamaDompet = 'Contoh: Dompet Utama';
+  static const String hintNamaDompet = 'Contoh: Tunai, Bank, E-wallet';
   static const String namaKategori = 'Nama Kategori';
   static const String hintNamaKategori = 'Contoh: Makan & Minum';
   static const String jenis = 'Jenis';

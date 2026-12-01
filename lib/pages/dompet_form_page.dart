@@ -2,10 +2,11 @@ import 'package:dompet_mahasiswa/database/database_helper.dart';
 import 'package:dompet_mahasiswa/domain/entities/dompet.dart';
 import 'package:dompet_mahasiswa/domain/value_objects/nama_dompet.dart';
 import 'package:dompet_mahasiswa/theme/app_spacing.dart';
+import 'package:dompet_mahasiswa/utils/app_assets.dart';
 import 'package:dompet_mahasiswa/utils/app_strings.dart';
 import 'package:dompet_mahasiswa/utils/snackbar_helper.dart';
-import 'package:dompet_mahasiswa/widgets/app_back_button.dart';
 import 'package:dompet_mahasiswa/widgets/app_button.dart';
+import 'package:dompet_mahasiswa/widgets/app_page_header.dart';
 import 'package:dompet_mahasiswa/widgets/app_text_field.dart';
 import 'package:flutter/material.dart';
 
@@ -115,46 +116,66 @@ class _DompetFormPageState extends State<DompetFormPage> {
     return PopScope<bool>(
       canPop: !_menyimpan,
       child: Scaffold(
-        appBar: AppBar(
-          leading: AppBackButton(enabled: !_menyimpan),
-          title: Text(
-            widget.id == null ? AppStrings.tambahDompet : AppStrings.ubahDompet,
-          ),
-        ),
-        body: _memuat
-            ? const Center(child: CircularProgressIndicator())
-            : galatMuat != null
-            ? Center(
-                child: Padding(
-                  padding: AppSpacing.pad16,
-                  child: Text(galatMuat, textAlign: TextAlign.center),
+        body: Stack(
+          fit: StackFit.expand,
+          children: [
+            Image.asset(AppAssets.kategoriBackground, fit: BoxFit.cover),
+            SafeArea(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: AppSpacing.s22,
+                  vertical: AppSpacing.s28,
                 ),
-              )
-            : SafeArea(
                 child: Form(
                   key: _formKey,
-                  child: ListView(
-                    padding: AppSpacing.pad16,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      AppTextField(
-                        identifier: 'dompet_nama',
-                        controller: _nama,
-                        enabled: !_menyimpan,
-                        label: AppStrings.namaDompet,
-                        hint: AppStrings.hintNamaDompet,
-                        textInputAction: TextInputAction.done,
-                        validator: _validasiNama,
+                      AppPageHeader(
+                        title: widget.id == null
+                            ? AppStrings.tambahDompet
+                            : AppStrings.ubahDompet,
+                        showBack: true,
+                        backEnabled: !_menyimpan,
                       ),
-                      const SizedBox(height: AppSpacing.s24),
-                      AppButton(
-                        label: AppStrings.simpan,
-                        isLoading: _menyimpan,
-                        onPressed: _simpan,
+                      const SizedBox(height: AppSpacing.s28),
+                      Expanded(
+                        child: _memuat
+                            ? const Center(child: CircularProgressIndicator())
+                            : galatMuat != null
+                            ? Center(
+                                child: Text(
+                                  galatMuat,
+                                  textAlign: TextAlign.center,
+                                ),
+                              )
+                            : SingleChildScrollView(
+                                child: AppTextField(
+                                  identifier: 'dompet_nama',
+                                  controller: _nama,
+                                  enabled: !_menyimpan,
+                                  label: AppStrings.namaDompet,
+                                  hint: AppStrings.hintNamaDompet,
+                                  textInputAction: TextInputAction.done,
+                                  validator: _validasiNama,
+                                ),
+                              ),
                       ),
+                      if (!_memuat && galatMuat == null) ...[
+                        const SizedBox(height: AppSpacing.s28),
+                        AppButton(
+                          label: AppStrings.simpan,
+                          isLoading: _menyimpan,
+                          onPressed: _simpan,
+                        ),
+                      ],
                     ],
                   ),
                 ),
               ),
+            ),
+          ],
+        ),
       ),
     );
   }

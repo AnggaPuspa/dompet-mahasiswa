@@ -9,6 +9,7 @@ import 'package:dompet_mahasiswa/pages/dompet_list_page.dart';
 import 'package:dompet_mahasiswa/utils/app_strings.dart';
 import 'package:dompet_mahasiswa/utils/currency_format.dart';
 import 'package:dompet_mahasiswa/widgets/app_card.dart';
+import 'package:dompet_mahasiswa/widgets/app_page_header.dart';
 import 'package:dompet_mahasiswa/widgets/icon_tile.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -77,7 +78,10 @@ void main() {
     await tester.tap(bank);
     final nama = find.byType(TextFormField);
     await _tungguWidget(tester, nama);
-    expect(find.widgetWithText(AppBar, AppStrings.ubahDompet), findsOneWidget);
+    expect(
+      find.widgetWithText(AppPageHeader, AppStrings.ubahDompet),
+      findsOneWidget,
+    );
     expect(tester.widget<TextFormField>(nama).controller?.text, 'Bank');
   });
 
