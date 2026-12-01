@@ -21,6 +21,15 @@ abstract final class AppAssets {
   static const transaksiTanggal = '$_icons/transaksi_tanggal.svg';
   static const transaksiDropdown = '$_icons/transaksi_dropdown.svg';
 
+  static const _maskot = 'assets/maskot/budget-card';
+
+  /// Maskot kartu budget. Path-nya berkas 1x.
+  /// Flutter sendiri yang mengambil 2.0x atau 3.0x sesuai layar.
+  static const maskotDadah = '$_maskot/dadah.png';
+  static const maskotSantai = '$_maskot/santai.png';
+  static const maskotWaspada = '$_maskot/waspada.png';
+  static const maskotPanik = '$_maskot/panik.png';
+
   /// Ilustrasi daftar kosong. Sumber dan lisensi ada di
   /// assets/lottie/empty_state.LICENSE.txt.
   static const emptyState = 'assets/lottie/empty_state.json';
