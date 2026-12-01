@@ -18,6 +18,7 @@ class SummaryCard extends StatelessWidget {
     required this.info,
     this.icon,
     this.onTap,
+    this.width,
   });
 
   final String label;
@@ -26,13 +27,16 @@ class SummaryCard extends StatelessWidget {
   final Widget? icon;
   final VoidCallback? onTap;
 
+  /// Lebar kartu. Kosong memakai [frameWidth]. `double.infinity` mengisi induk.
+  final double? width;
+
   static const double frameWidth = 331;
   static const double frameHeight = 106;
 
   @override
   Widget build(BuildContext context) {
     return SizedBox(
-      width: frameWidth,
+      width: width ?? frameWidth,
       height: frameHeight,
       child: DecoratedBox(
         decoration: const BoxDecoration(

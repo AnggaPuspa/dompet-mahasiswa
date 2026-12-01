@@ -22,6 +22,7 @@ abstract final class AppStrings {
   static const String dompet = 'Dompet';
   static const String kategori = 'Kategori';
   static const String tambahDompet = 'Tambah Dompet';
+  static const String tambahDompetAksi = '+ Tambah Dompet';
   static const String ubahDompet = 'Ubah Dompet';
   static const String tambahKategori = 'Tambah Kategori';
   static const String tambahKategoriAksi = '+ Tambah Kategori';
@@ -60,6 +61,7 @@ abstract final class AppStrings {
   static const String semuaBulan = 'Semua Bulan';
   static const String semua = 'Semua';
   static const String semuaKategori = 'Semua Kategori';
+  static const String semuaDompet = 'Semua Dompet';
   static const String pilihDompet = 'Pilih Dompet';
   static const String pilihKategori = 'Pilih Kategori';
 
@@ -153,6 +155,8 @@ abstract final class AppStrings {
   static const String inisialTampilan = 'AP';
   static const String budgetTerpakai = 'Budget terpakai';
   static const String dompetSaya = 'Dompet Saya';
+  static const String totalSaldoSemuaDompet = 'Total saldo semua dompet';
+  static String dompetAktif(int jumlah) => '$jumlah dompet aktif';
   static const String total = 'Total';
   static const String bulanIni = 'bulan ini';
   static const String halamanBelumSiap = 'Halaman ini belum tersedia.';
@@ -172,6 +176,9 @@ abstract final class AppStrings {
   static String nominalBulanIni(String nominal) => '$nominal · $bulanIni';
 
   static String jumlahTransaksiDompet(int jumlah) => '$jumlah transaksi';
+
+  static String saldoDanTransaksi(String nominal, int jumlah) =>
+      '$nominal · ${jumlahTransaksiDompet(jumlah)}';
 
   static const String periodeBulanan = 'Bulanan';
   static const String periodeMingguan = 'Mingguan';
