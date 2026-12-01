@@ -98,12 +98,17 @@ void main() {
     expect(tester.takeException(), isNull);
 
     await tester.tap(bank);
-    final nama = find.byType(TextFormField);
+    final nama = find.descendant(
+      of: find.bySemanticsIdentifier('dompet_nama'),
+      matching: find.byType(TextFormField),
+    );
     await _tungguWidget(tester, nama);
     expect(
       find.widgetWithText(AppPageHeader, AppStrings.ubahDompet),
       findsOneWidget,
     );
+    expect(find.text(AppStrings.saldoSaatIni), findsOneWidget);
+    expect(find.text(AppStrings.simpanPerubahan), findsOneWidget);
     expect(tester.widget<TextFormField>(nama).controller?.text, 'Bank');
   });
 
@@ -126,11 +131,15 @@ void main() {
     expect(find.text(formatRupiah(0)), findsOneWidget);
 
     await tester.tap(tunai);
-    final field = find.byType(TextFormField);
+    final field = find.descendant(
+      of: find.bySemanticsIdentifier('dompet_nama'),
+      matching: find.byType(TextFormField),
+    );
     await _tungguWidget(tester, field);
     expect(tester.widget<TextFormField>(field).controller?.text, 'Tunai');
+    expect(find.text(AppStrings.simpanPerubahan), findsOneWidget);
     await tester.enterText(field, 'Kartu');
-    await tester.tap(simpan);
+    await tester.tap(find.text(AppStrings.simpanPerubahan));
     final kartu = find.widgetWithText(AppCard, 'Kartu');
     await _tungguWidget(tester, kartu);
 

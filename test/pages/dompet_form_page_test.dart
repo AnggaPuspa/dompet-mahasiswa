@@ -5,6 +5,7 @@ import 'package:dompet_mahasiswa/database/database_helper.dart';
 import 'package:dompet_mahasiswa/domain/entities/dompet.dart';
 import 'package:dompet_mahasiswa/pages/dompet_form_page.dart';
 import 'package:dompet_mahasiswa/utils/app_strings.dart';
+import 'package:dompet_mahasiswa/utils/currency_format.dart';
 import 'package:dompet_mahasiswa/widgets/app_back_button.dart';
 import 'package:dompet_mahasiswa/widgets/app_button.dart';
 import 'package:dompet_mahasiswa/widgets/app_notification_button.dart';
@@ -137,9 +138,17 @@ void main() {
     expect(id, isNotNull);
     await buka(tester, id: id);
     await _tunggu(tester, field);
-    expect(tester.widget<TextFormField>(field).controller?.text, 'Tunai');
-    await tester.enterText(field, 'Bank');
-    await tester.tap(simpan);
+    final nama = find.descendant(
+      of: find.bySemanticsIdentifier('dompet_nama'),
+      matching: find.byType(TextFormField),
+    );
+    expect(tester.widget<TextFormField>(nama).controller?.text, 'Tunai');
+    expect(find.text(AppStrings.saldoSaatIni), findsOneWidget);
+    expect(find.text(formatRupiah(0)), findsOneWidget);
+    expect(find.text(AppStrings.simpanPerubahan), findsOneWidget);
+    expect(find.text(AppStrings.simpan), findsNothing);
+    await tester.enterText(nama, 'Bank');
+    await tester.tap(find.text(AppStrings.simpanPerubahan));
     await _tunggu(tester, find.text(AppStrings.dompetDiperbarui));
 
     expect(hasil, isTrue);
