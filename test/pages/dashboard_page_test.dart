@@ -43,6 +43,11 @@ void main() {
         ),
       ),
     );
+    await tester.runAsync(() async {
+      await tester.tap(find.text(AppStrings.mulaiSekarang));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+    });
     await _waitFor(tester, find.text('Makan & Minum'));
 
     expect(
@@ -119,6 +124,11 @@ void main() {
         ),
       ),
     );
+    await tester.runAsync(() async {
+      await tester.tap(find.text(AppStrings.mulaiSekarang));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+    });
     await _waitFor(tester, find.text(AppStrings.belumAdaData));
 
     expect(find.text(AppStrings.pesanDashboardKosong), findsOneWidget);

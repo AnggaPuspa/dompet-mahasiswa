@@ -1,5 +1,5 @@
 import 'package:dompet_mahasiswa/infrastructure/persistence/isi_data_contoh.dart';
-import 'package:dompet_mahasiswa/pages/main_shell.dart';
+import 'package:dompet_mahasiswa/pages/splash_page.dart';
 import 'package:dompet_mahasiswa/theme/app_theme.dart';
 import 'package:dompet_mahasiswa/utils/app_strings.dart';
 import 'package:flutter/material.dart';
@@ -17,12 +17,12 @@ class DompetMahasiswaApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // Shell adalah layar awal. Form dibuka sebagai rute di atasnya.
+    // Splash dulu. Shell baru dibuka setelah tombol mulai ditekan.
     return MaterialApp(
       title: AppStrings.appName,
       debugShowCheckedModeBanner: false,
       theme: AppTheme.light(),
-      home: const MainShell(),
+      home: const SplashPage(),
     );
   }
 }
