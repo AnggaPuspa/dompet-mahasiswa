@@ -19,6 +19,8 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v7.0.1
+        with:
+          fetch-depth: 0
 
       - name: Set up Java
         uses: actions/setup-java@v4
@@ -51,13 +53,85 @@ jobs:
           path: build/app/outputs/flutter-apk/app-release.apk
           if-no-files-found: error
 
-      - name: Siapkan aset rilis
+      - name: Siapkan aset dan catatan rilis
         id: release_asset
+        shell: bash
         run: |
+          set -euo pipefail
+
           version_line=$(grep -E '^version:' pubspec.yaml | head -1 | awk '{print $2}')
+          version_name="${version_line%%+*}"
+          version_code="${version_line#*+}"
+          if [[ "$version_code" == "$version_line" ]]; then
+            version_code="1"
+          fi
+
           short_sha="${GITHUB_SHA::7}"
           asset_name="dompet-mahasiswa-${version_line}-${short_sha}.apk"
-          cp build/app/outputs/flutter-apk/app-release.apk "$asset_name"
+          apk_path="build/app/outputs/flutter-apk/app-release.apk"
+
+          cp "$apk_path" "$asset_name"
+
+          apk_bytes=$(stat -c%s "$asset_name")
+          if command -v numfmt >/dev/null 2>&1; then
+            apk_size_human="$(numfmt --to=iec-i --suffix=B --format='%.1f' "$apk_bytes")"
+          else
+            apk_size_human="$(awk -v b="$apk_bytes" 'BEGIN { printf "%.1f MB", b/1024/1024 }')"
+          fi
+          apk_sha256=$(sha256sum "$asset_name" | awk '{print $1}')
+
+          current_tag="apk-main-${GITHUB_SHA}"
+          prev_tag=""
+          while IFS= read -r tag; do
+            if [[ "$tag" != "$current_tag" ]]; then
+              prev_tag="$tag"
+              break
+            fi
+          done < <(git tag -l 'apk-main-*' --sort=-creatordate)
+
+          {
+            echo "## Dompet Mahasiswa — build Android"
+            echo ""
+            echo "Paket ini berisi aplikasi **Dompet Mahasiswa** untuk pengujian di perangkat Android."
+            echo "Unduh file **${asset_name}** di bagian **Assets** di bawah halaman ini."
+            echo ""
+            echo "### Cara memasang"
+            echo "1. Unduh APK ke ponsel atau tablet Android."
+            echo "2. Buka berkas unduhan (biasanya lewat aplikasi **Files** atau notifikasi unduhan)."
+            echo "3. Jika diminta, izinkan pemasangan dari sumber tidak dikenal untuk peramban atau pengelola berkas yang Anda gunakan."
+            echo "4. Ketuk **Pasang** dan buka aplikasi setelah selesai."
+            echo ""
+            echo "### Info build"
+            echo "| | |"
+            echo "|---|---|"
+            echo "| Versi (versionName) | ${version_name} |"
+            echo "| Build (versionCode) | ${version_code} |"
+            echo "| Commit | \`${short_sha}\` |"
+            echo "| Ukuran APK | ${apk_size_human} |"
+            echo "| SHA-256 | \`${apk_sha256}\` |"
+            echo ""
+            echo "### Penandatanganan"
+            echo "APK ini ditandatangani dengan **keystore debug** untuk pengujian internal (QA). Cocok untuk mencoba fitur dan alur; **belum** untuk publikasi Play Store sampai keystore rilis dikonfigurasi di CI."
+            echo ""
+            echo "### Perubahan sejak rilis APK sebelumnya"
+            echo ""
+          } > release-notes.md
+
+          if [[ -n "$prev_tag" ]]; then
+            prev_short="${prev_tag#apk-main-}"
+            prev_short="${prev_short::7}"
+            echo "_Bandingan: \`${prev_short}\` → \`${short_sha}\` (tag \`${prev_tag}\`)._" >> release-notes.md
+            echo "" >> release-notes.md
+            mapfile -t log_lines < <(git log "${prev_tag}..${GITHUB_SHA}" --first-parent --pretty=format:'- %s (%h)' --reverse)
+            if ((${#log_lines[@]} > 0)); then
+              printf '%s\n' "${log_lines[@]}" >> release-notes.md
+            else
+              echo "- Tidak ada commit baru di \`main\` sejak rilis APK terakhir (pembaruan build saja)." >> release-notes.md
+            fi
+          else
+            echo "Ini **rilis APK otomatis pertama** di GitHub Releases. Mulai rilis berikutnya, daftar di bawah memuat commit yang masuk ke \`main\` sejak tag \`apk-main-*\` sebelumnya." >> release-notes.md
+          fi
+
           {
             echo "asset_path=$asset_name"
             echo "version=$version_line"
@@ -70,10 +144,6 @@ jobs:
           tag_name: apk-main-${{ github.sha }}
           target_commitish: ${{ github.sha }}
           name: Dompet Mahasiswa ${{ steps.release_asset.outputs.version }} (${{ steps.release_asset.outputs.short_sha }})
-          generate_release_notes: true
+          body_path: release-notes.md
           fail_on_unmatched_files: true
           files: ${{ steps.release_asset.outputs.asset_path }}
-          body: |
-            APK rilis otomatis dari commit `${{ steps.release_asset.outputs.short_sha }}` di branch `main`.
-
-            **Catatan:** APK memakai debug keystore (cocok untuk QA, bukan Play Store).
