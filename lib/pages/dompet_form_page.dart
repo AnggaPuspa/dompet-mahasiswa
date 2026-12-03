@@ -4,6 +4,7 @@ import 'package:dompet_mahasiswa/domain/value_objects/nama_dompet.dart';
 import 'package:dompet_mahasiswa/theme/app_spacing.dart';
 import 'package:dompet_mahasiswa/utils/app_assets.dart';
 import 'package:dompet_mahasiswa/utils/app_strings.dart';
+import 'package:dompet_mahasiswa/utils/currency_format.dart';
 import 'package:dompet_mahasiswa/utils/snackbar_helper.dart';
 import 'package:dompet_mahasiswa/widgets/app_button.dart';
 import 'package:dompet_mahasiswa/widgets/app_page_header.dart';
@@ -22,6 +23,7 @@ class DompetFormPage extends StatefulWidget {
 class _DompetFormPageState extends State<DompetFormPage> {
   final _formKey = GlobalKey<FormState>();
   final _nama = TextEditingController();
+  final _saldo = TextEditingController();
   late bool _memuat = widget.id != null;
   bool _menyimpan = false;
   String? _galatMuat;
@@ -36,13 +38,18 @@ class _DompetFormPageState extends State<DompetFormPage> {
   @override
   void dispose() {
     _nama.dispose();
+    _saldo.dispose();
     super.dispose();
   }
 
   Future<void> _muat(int id) async {
     final Dompet? dompet;
+    final int saldo;
     try {
       dompet = await DatabaseHelper.instance.getDompetById(id);
+      saldo = dompet == null
+          ? 0
+          : await DatabaseHelper.instance.getSaldoDompet(id);
     } catch (_) {
       if (mounted) _tampilkanGalatMuat(AppStrings.gagalMemuatFormDompet);
       return;
@@ -53,6 +60,7 @@ class _DompetFormPageState extends State<DompetFormPage> {
       return;
     }
     _nama.text = dompet.nama;
+    _saldo.text = formatRupiah(saldo);
     setState(() => _memuat = false);
   }
 
@@ -150,21 +158,38 @@ class _DompetFormPageState extends State<DompetFormPage> {
                                 ),
                               )
                             : SingleChildScrollView(
-                                child: AppTextField(
-                                  identifier: 'dompet_nama',
-                                  controller: _nama,
-                                  enabled: !_menyimpan,
-                                  label: AppStrings.namaDompet,
-                                  hint: AppStrings.hintNamaDompet,
-                                  textInputAction: TextInputAction.done,
-                                  validator: _validasiNama,
+                                child: Column(
+                                  crossAxisAlignment:
+                                      CrossAxisAlignment.stretch,
+                                  children: [
+                                    AppTextField(
+                                      identifier: 'dompet_nama',
+                                      controller: _nama,
+                                      enabled: !_menyimpan,
+                                      label: AppStrings.namaDompet,
+                                      hint: AppStrings.hintNamaDompet,
+                                      textInputAction: TextInputAction.done,
+                                      validator: _validasiNama,
+                                    ),
+                                    if (widget.id != null) ...[
+                                      const SizedBox(height: AppSpacing.s24),
+                                      AppTextField(
+                                        identifier: 'dompet_saldo',
+                                        controller: _saldo,
+                                        readOnly: true,
+                                        label: AppStrings.saldoSaatIni,
+                                      ),
+                                    ],
+                                  ],
                                 ),
                               ),
                       ),
                       if (!_memuat && galatMuat == null) ...[
                         const SizedBox(height: AppSpacing.s28),
                         AppButton(
-                          label: AppStrings.simpan,
+                          label: widget.id == null
+                              ? AppStrings.simpan
+                              : AppStrings.simpanPerubahan,
                           isLoading: _menyimpan,
                           onPressed: _simpan,
                         ),
