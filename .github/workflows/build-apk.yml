@@ -11,6 +11,7 @@ concurrency:
 
 permissions:
   contents: write
+  pull-requests: read
 
 jobs:
   android-release:
@@ -122,14 +123,42 @@ jobs:
             prev_short="${prev_short::7}"
             echo "_Bandingan: \`${prev_short}\` → \`${short_sha}\` (tag \`${prev_tag}\`)._" >> release-notes.md
             echo "" >> release-notes.md
-            mapfile -t log_lines < <(git log "${prev_tag}..${GITHUB_SHA}" --first-parent --pretty=format:'- %s (%h)' --reverse)
-            if ((${#log_lines[@]} > 0)); then
-              printf '%s\n' "${log_lines[@]}" >> release-notes.md
-            else
-              echo "- Tidak ada commit baru di \`main\` sejak rilis APK terakhir (pembaruan build saja)." >> release-notes.md
+
+            declare -A seen_prs=()
+            changelog_count=0
+            while IFS= read -r subject; do
+              [[ -z "$subject" ]] && continue
+              if [[ "$subject" =~ Merge\ pull\ request\ \#([0-9]+) ]]; then
+                pr_num="${BASH_REMATCH[1]}"
+                [[ -n "${seen_prs[$pr_num]:-}" ]] && continue
+                seen_prs[$pr_num]=1
+
+                if ! pr_json=$(gh api -H "Accept: application/vnd.github+json" \
+                  "/repos/${GITHUB_REPOSITORY}/pulls/${pr_num}" 2>/dev/null); then
+                  continue
+                fi
+
+                title=$(echo "$pr_json" | jq -r .title)
+                url=$(echo "$pr_json" | jq -r .html_url)
+                author=$(echo "$pr_json" | jq -r .user.login)
+
+                if [[ "$title" == "Development" ]]; then
+                  continue
+                fi
+                if [[ "$title" =~ ^\[WIP\] ]]; then
+                  continue
+                fi
+
+                echo "- ${title} ([#${pr_num}](${url})) — @${author}" >> release-notes.md
+                changelog_count=$((changelog_count + 1))
+              fi
+            done < <(git log "${prev_tag}..${GITHUB_SHA}" --merges --pretty=format:'%s' --reverse)
+
+            if (( changelog_count == 0 )); then
+              echo "- Tidak ada PR fitur/ci baru ke \`main\` dalam rentang ini (hanya rilis \`development\` → \`main\`)." >> release-notes.md
             fi
           else
-            echo "Ini **rilis APK otomatis pertama** di GitHub Releases. Mulai rilis berikutnya, daftar di bawah memuat commit yang masuk ke \`main\` sejak tag \`apk-main-*\` sebelumnya." >> release-notes.md
+            echo "Ini **rilis APK otomatis pertama** di GitHub Releases. Mulai rilis berikutnya, daftar di bawah memuat PR yang merge ke \`main\` sejak tag \`apk-main-*\` sebelumnya." >> release-notes.md
           fi
 
           {
