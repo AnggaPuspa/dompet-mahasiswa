@@ -10,10 +10,11 @@ concurrency:
   cancel-in-progress: true
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   android-release:
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -49,3 +50,30 @@ jobs:
           name: app-release-apk
           path: build/app/outputs/flutter-apk/app-release.apk
           if-no-files-found: error
+
+      - name: Siapkan aset rilis
+        id: release_asset
+        run: |
+          version_line=$(grep -E '^version:' pubspec.yaml | head -1 | awk '{print $2}')
+          short_sha="${GITHUB_SHA::7}"
+          asset_name="dompet-mahasiswa-${version_line}-${short_sha}.apk"
+          cp build/app/outputs/flutter-apk/app-release.apk "$asset_name"
+          {
+            echo "asset_path=$asset_name"
+            echo "version=$version_line"
+            echo "short_sha=$short_sha"
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Rilis GitHub
+        uses: softprops/action-gh-release@v3
+        with:
+          tag_name: apk-main-${{ github.sha }}
+          target_commitish: ${{ github.sha }}
+          name: Dompet Mahasiswa ${{ steps.release_asset.outputs.version }} (${{ steps.release_asset.outputs.short_sha }})
+          generate_release_notes: true
+          fail_on_unmatched_files: true
+          files: ${{ steps.release_asset.outputs.asset_path }}
+          body: |
+            APK rilis otomatis dari commit `${{ steps.release_asset.outputs.short_sha }}` di branch `main`.
+
+            **Catatan:** APK memakai debug keystore (cocok untuk QA, bukan Play Store).
