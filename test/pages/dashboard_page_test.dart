@@ -105,9 +105,8 @@ void main() {
 
     await tester.tap(find.text(AppStrings.lihatRiwayat));
     await tester.pump();
-    await tester.pump(const Duration(milliseconds: 300));
+    await _waitFor(tester, find.text(AppStrings.riwayatTransaksi));
     expect(find.text(AppStrings.halamanBelumSiap), findsNothing);
-    expect(find.text(AppStrings.riwayatTransaksi), findsOneWidget);
   });
 
   testWidgets('dashboard kosong menampilkan EmptyState', (tester) async {
