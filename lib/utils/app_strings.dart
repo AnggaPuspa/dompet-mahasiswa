@@ -18,6 +18,7 @@ abstract final class AppStrings {
   static const String dashboard = 'Dashboard';
   static const String riwayat = 'Riwayat';
   static const String lihatRiwayat = 'Lihat Riwayat';
+  static const String hariIni = 'Hari ini';
   static const String transaksi = 'Transaksi';
   static const String dompet = 'Dompet';
   static const String kategori = 'Kategori';
@@ -97,9 +98,9 @@ abstract final class AppStrings {
   static const String hapusKategoriJudul = 'Hapus Kategori?';
   static const String hapusKategoriPesan =
       'Kategori ini akan dihapus permanen dari aplikasi.';
-  static const String hapusTransaksiJudul = 'Hapus Transaksi?';
+  static const String hapusTransaksiJudul = 'Hapus transaksi?';
   static const String hapusTransaksiPesan =
-      'Transaksi ini akan dihapus permanen dari riwayat.';
+      'Transaksi ini akan dihapus. Lanjutkan?';
 
   static String saldoTidakCukup(String saldoTerformat) =>
       '$saldoTidakCukupPrefix$saldoTerformat';
@@ -118,8 +119,11 @@ abstract final class AppStrings {
       'Kategori "$nama" akan dihapus. Lanjutkan?';
 
   static const String belumAdaTransaksi = 'Belum ada transaksi';
+  static const String pesanBelumAdaTransaksi =
+      'Catat pemasukan atau pengeluaran untuk melihat riwayat di sini.';
+  static const String tidakAdaTransaksi = 'Tidak ada transaksi';
   static const String tidakAdaTransaksiFilter =
-      'Tidak ada transaksi untuk filter ini';
+      'Tidak ada transaksi untuk filter bulan atau kategori ini. Coba ubah filter.';
   static const String belumAdaPengeluaranBulanIni =
       'Belum ada pengeluaran bulan ini';
   static const String belumBisaCatatTransaksi = 'Belum bisa mencatat transaksi';
@@ -128,7 +132,8 @@ abstract final class AppStrings {
   static const String gagalMemuatDashboard = 'Gagal memuat dashboard';
   static const String gagalMemuatDompet = 'Gagal memuat daftar dompet';
   static const String gagalMemuatKategori = 'Gagal memuat daftar kategori';
-  static const String gagalMemuatRiwayat = 'Gagal memuat riwayat';
+  static const String gagalMemuatRiwayat = 'Gagal memuat riwayat.';
+  static const String gagalMenghapusTransaksi = 'Gagal menghapus transaksi.';
   static const String gagalMemuatFormTransaksi = 'Gagal memuat form transaksi.';
   static const String dompetDisimpan = 'Dompet berhasil disimpan';
   static const String dompetDiperbarui = 'Dompet berhasil diperbarui';
@@ -143,7 +148,7 @@ abstract final class AppStrings {
       '$nama · $jenis';
   static const String transaksiDisimpan = 'Transaksi disimpan.';
   static const String transaksiDiperbarui = 'Transaksi diperbarui.';
-  static const String transaksiDihapus = 'Transaksi berhasil dihapus';
+  static const String transaksiDihapus = 'Transaksi dihapus.';
 
   static const String totalSaldo = 'Total Saldo';
   static const String pemasukanBulanIni = 'Pemasukan Bulan Ini';
@@ -191,4 +196,14 @@ abstract final class AppStrings {
   static const String transaksiSingkat = 'trx';
 
   static String jumlahTransaksi(int jumlah) => '$jumlah $transaksiSingkat';
+
+  static String tanggalHariIni(String tanggal) => '$hariIni, $tanggal';
+
+  static String dompetDanCatatan(String dompet, String? catatan) {
+    final isi = catatan?.trim();
+    if (isi == null || isi.isEmpty) {
+      return dompet;
+    }
+    return '$dompet · $isi';
+  }
 }

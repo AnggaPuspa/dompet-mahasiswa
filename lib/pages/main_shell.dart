@@ -3,10 +3,10 @@ import 'dart:ui';
 import 'package:dompet_mahasiswa/pages/dashboard_page.dart';
 import 'package:dompet_mahasiswa/pages/dompet_list_page.dart';
 import 'package:dompet_mahasiswa/pages/kategori_list_page.dart';
+import 'package:dompet_mahasiswa/pages/riwayat_page.dart';
 import 'package:dompet_mahasiswa/pages/transaksi_form_page.dart';
 import 'package:dompet_mahasiswa/theme/app_colors.dart';
 import 'package:dompet_mahasiswa/theme/app_spacing.dart';
-import 'package:dompet_mahasiswa/theme/app_text_styles.dart';
 import 'package:dompet_mahasiswa/utils/app_assets.dart';
 import 'package:dompet_mahasiswa/utils/app_strings.dart';
 import 'package:flutter/material.dart';
@@ -74,7 +74,11 @@ class _MainShellState extends State<MainShell> {
           ),
           const DompetListPage(),
           const SizedBox.shrink(),
-          const _PlaceholderTab(title: AppStrings.riwayat),
+          RiwayatPage(
+            isActive: _index == _tabRiwayat,
+            onOpenWallets: () => _select(_tabDompet),
+            onOpenCategories: () => _select(_tabKategori),
+          ),
           const KategoriListPage(),
         ],
       ),
@@ -344,29 +348,6 @@ class _AddButton extends StatelessWidget {
             ),
           ),
         ],
-      ),
-    );
-  }
-}
-
-class _PlaceholderTab extends StatelessWidget {
-  const _PlaceholderTab({required this.title});
-
-  final String title;
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: Text(title)),
-      body: Center(
-        child: Padding(
-          padding: AppSpacing.pad20,
-          child: Text(
-            AppStrings.halamanBelumSiap,
-            style: AppTextStyles.body.copyWith(color: AppColors.textMuted),
-            textAlign: TextAlign.center,
-          ),
-        ),
       ),
     );
   }

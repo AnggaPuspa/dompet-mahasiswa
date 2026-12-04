@@ -27,6 +27,8 @@ class TransactionCard extends StatelessWidget {
     required this.jumlah,
     this.icon,
     this.onTap,
+    this.onDelete,
+    this.deleteIdentifier,
   });
 
   final String jenis;
@@ -36,6 +38,12 @@ class TransactionCard extends StatelessWidget {
   final int jumlah;
   final Widget? icon;
   final VoidCallback? onTap;
+
+  /// Tombol hapus di pojok kartu. Kosong berarti kartu tidak bisa dihapus dari sini.
+  final VoidCallback? onDelete;
+
+  /// Identifier semantik tombol hapus, untuk uji di luar Flutter.
+  final String? deleteIdentifier;
 
   static const double frameWidth = 331;
   static const double frameHeight = 94;
@@ -75,12 +83,16 @@ class TransactionCard extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(width: AppSpacing.s8),
-                  _Right(
-                    jenis: jenis,
-                    jumlahTeks: _jumlahTeks,
-                    badgeLabel: _badgeLabel,
-                    icon: icon,
-                    warna: jenisWarna,
+                  Expanded(
+                    child: _Right(
+                      jenis: jenis,
+                      jumlahTeks: _jumlahTeks,
+                      badgeLabel: _badgeLabel,
+                      icon: icon,
+                      warna: jenisWarna,
+                      onDelete: onDelete,
+                      deleteIdentifier: deleteIdentifier,
+                    ),
                   ),
                 ],
               ),
@@ -172,6 +184,8 @@ class _Right extends StatelessWidget {
     required this.badgeLabel,
     required this.icon,
     required this.warna,
+    required this.onDelete,
+    required this.deleteIdentifier,
   });
 
   final String jenis;
@@ -179,6 +193,8 @@ class _Right extends StatelessWidget {
   final String badgeLabel;
   final Widget? icon;
   final Color warna;
+  final VoidCallback? onDelete;
+  final String? deleteIdentifier;
 
   @override
   Widget build(BuildContext context) {
@@ -186,16 +202,39 @@ class _Right extends StatelessWidget {
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       crossAxisAlignment: CrossAxisAlignment.end,
       children: [
-        IconTile(
-          icon: icon ?? const Icon(Icons.receipt_outlined),
-          background: _tileBackground,
-          foreground: warna,
+        Row(
+          mainAxisAlignment: MainAxisAlignment.end,
+          children: [
+            IconTile(
+              icon: icon ?? const Icon(Icons.receipt_outlined),
+              background: _tileBackground,
+              foreground: warna,
+            ),
+            if (onDelete != null) ...[
+              const SizedBox(width: AppSpacing.s4),
+              Semantics(
+                identifier: deleteIdentifier,
+                child: AppIconButton(
+                  variant: IconTileVariant.delete,
+                  onPressed: onDelete,
+                ),
+              ),
+            ],
+          ],
         ),
-        Text(
-          jumlahTeks,
-          style: AppTextStyles.bodyStrong.copyWith(color: warna),
+        FittedBox(
+          fit: BoxFit.scaleDown,
+          alignment: Alignment.centerRight,
+          child: Text(
+            jumlahTeks,
+            style: AppTextStyles.bodyStrong.copyWith(color: warna),
+          ),
         ),
-        AppBadge(label: badgeLabel, jenis: jenis),
+        FittedBox(
+          fit: BoxFit.scaleDown,
+          alignment: Alignment.centerRight,
+          child: AppBadge(label: badgeLabel, jenis: jenis),
+        ),
       ],
     );
   }
