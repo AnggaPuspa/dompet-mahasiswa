@@ -18,22 +18,35 @@ class AppBackButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    const hit = 48.0;
     return Tooltip(
       message: AppStrings.kembali,
-      child: Material(
-        type: MaterialType.transparency,
-        child: InkWell(
-          onTap: enabled
-              ? (onPressed ?? () => Navigator.maybePop(context))
-              : null,
-          customBorder: const CircleBorder(),
-          child: SvgPicture.asset(
-            AppAssets.arrowLeft,
-            width: AppSpacing.s24,
-            height: AppSpacing.s24,
-            colorFilter: const ColorFilter.mode(
-              AppColors.icon,
-              BlendMode.srcIn,
+      child: SizedBox(
+        width: AppSpacing.s24,
+        height: AppSpacing.s24,
+        child: OverflowBox(
+          minWidth: hit,
+          maxWidth: hit,
+          minHeight: hit,
+          maxHeight: hit,
+          child: Material(
+            type: MaterialType.transparency,
+            child: InkWell(
+              onTap: enabled
+                  ? (onPressed ?? () => Navigator.maybePop(context))
+                  : null,
+              customBorder: const CircleBorder(),
+              child: Center(
+                child: SvgPicture.asset(
+                  AppAssets.arrowLeft,
+                  width: AppSpacing.s24,
+                  height: AppSpacing.s24,
+                  colorFilter: ColorFilter.mode(
+                    AppColors.icon,
+                    BlendMode.srcIn,
+                  ),
+                ),
+              ),
             ),
           ),
         ),

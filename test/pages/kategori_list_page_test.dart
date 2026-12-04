@@ -5,7 +5,6 @@ import 'package:dompet_mahasiswa/domain/entities/kategori.dart';
 import 'package:dompet_mahasiswa/pages/main_shell.dart';
 import 'package:dompet_mahasiswa/utils/app_assets.dart';
 import 'package:dompet_mahasiswa/utils/app_strings.dart';
-import 'package:dompet_mahasiswa/widgets/app_button.dart';
 import 'package:dompet_mahasiswa/widgets/category_card.dart';
 import 'package:dompet_mahasiswa/widgets/empty_state.dart';
 import 'package:flutter/material.dart';
@@ -161,20 +160,13 @@ void main() {
     await waitFor(tester, find.text('Uang Saku'));
 
     expect(find.byType(CategoryCard), findsNWidgets(rows.length));
-    expect(
-      find.bySemanticsIdentifier('kategori_hapus'),
-      findsNWidgets(rows.length),
-    );
+    expect(find.bySemanticsIdentifier('kategori_hapus'), findsNothing);
     expect(find.text(AppStrings.semuaKategori), findsOneWidget);
     expect(find.text('${rows.length}'), findsOneWidget);
-    expect(find.text(AppStrings.tambahKategoriAksi), findsOneWidget);
+    expect(find.text(AppStrings.tambahKategoriAksi), findsNothing);
+    expect(find.byTooltip(AppStrings.tambahKategori), findsOneWidget);
     expect(find.text('Uang Saku'), findsOneWidget);
     expect(find.text('Kuota & Pulsa'), findsOneWidget);
-
-    final button = tester.widget<AppButton>(
-      find.widgetWithText(AppButton, AppStrings.tambahKategoriAksi),
-    );
-    expect(button.variant, AppButtonVariant.secondary);
 
     await settleAssets(tester);
     await captureFinder(

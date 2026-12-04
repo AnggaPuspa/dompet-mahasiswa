@@ -21,6 +21,8 @@ abstract final class AppAssets {
   static const transaksiKategori = '$_icons/transaksi_kategori.svg';
   static const transaksiTanggal = '$_icons/transaksi_tanggal.svg';
   static const transaksiDropdown = '$_icons/transaksi_dropdown.svg';
+  static const riwayatFilter = '$_icons/riwayat_filter.svg';
+  static const timeCircle = '$_icons/time_circle.svg';
 
   /// Ikon dan bentuk bilah NavigationBar. Ukuran di dalam berkas jangan diubah:
   /// elips sudah membawa bayangannya sendiri.

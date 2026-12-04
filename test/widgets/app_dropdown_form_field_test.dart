@@ -17,7 +17,7 @@ void main() {
     expect(find.text(AppStrings.jenis), findsOneWidget);
     expect(find.text(AppStrings.pemasukan), findsWidgets);
 
-    await tester.tap(find.byType(AppDropdownFormField<JenisKategori>));
+    await tester.tap(_fieldTapTarget<JenisKategori>());
     await tester.pumpAndSettle();
     await tester.tap(find.text(AppStrings.pengeluaran).last);
     await tester.pumpAndSettle();
@@ -71,10 +71,17 @@ void main() {
       ),
     );
 
-    await tester.tap(find.byType(AppDropdownFormField<JenisKategori>));
+    await tester.tap(_fieldTapTarget<JenisKategori>());
     await tester.pumpAndSettle();
     expect(find.text(AppStrings.pengeluaran), findsNothing);
   });
+}
+
+Finder _fieldTapTarget<T>() {
+  return find.descendant(
+    of: find.byType(AppDropdownFormField<T>),
+    matching: find.byType(InkWell),
+  );
 }
 
 class _Host extends StatefulWidget {

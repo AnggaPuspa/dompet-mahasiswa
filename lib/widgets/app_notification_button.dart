@@ -54,10 +54,28 @@ class AppNotificationButton extends StatelessWidget {
     if (onPressed == null) {
       return bell;
     }
-    return InkWell(
-      onTap: onPressed,
-      customBorder: const CircleBorder(),
-      child: bell,
+    const hit = 48.0;
+    return SizedBox(
+      width: AppSpacing.s24,
+      height: AppSpacing.s24,
+      child: OverflowBox(
+        minWidth: hit,
+        maxWidth: hit,
+        minHeight: hit,
+        maxHeight: hit,
+        child: Material(
+          type: MaterialType.transparency,
+          child: InkWell(
+            onTap: onPressed,
+            customBorder: const CircleBorder(),
+            child: SizedBox(
+              width: hit,
+              height: hit,
+              child: Center(child: bell),
+            ),
+          ),
+        ),
+      ),
     );
   }
 }

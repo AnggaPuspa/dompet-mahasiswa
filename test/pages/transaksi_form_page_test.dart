@@ -5,6 +5,8 @@ import 'package:dompet_mahasiswa/domain/entities/dompet.dart';
 import 'package:dompet_mahasiswa/domain/entities/kategori.dart';
 import 'package:dompet_mahasiswa/pages/transaksi_form_page.dart';
 import 'package:dompet_mahasiswa/utils/app_strings.dart';
+import 'package:dompet_mahasiswa/utils/currency_format.dart';
+import 'package:dompet_mahasiswa/widgets/app_dropdown_form_field.dart';
 import 'package:dompet_mahasiswa/widgets/app_text_field.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -70,7 +72,15 @@ void main() {
   }
 
   Future<void> choose(WidgetTester tester, String label, String option) async {
-    await tester.tap(find.widgetWithText(DropdownButtonFormField<int>, label));
+    await tester.tap(
+      find.descendant(
+        of: find.ancestor(
+          of: find.text(label),
+          matching: find.byType(AppDropdownFormField<int>),
+        ),
+        matching: find.byType(InkWell),
+      ),
+    );
     await tester.pumpAndSettle();
     await tester.tap(find.text(option).last);
     await tester.pumpAndSettle();
@@ -154,7 +164,10 @@ void main() {
 
     await open(tester, id: transactionId);
     expect(find.text(AppStrings.ubahTransaksi), findsOneWidget);
-    expect(tester.widget<TextFormField>(amount).controller?.text, '10000');
+    expect(
+      tester.widget<TextFormField>(amount).controller?.text,
+      formatRupiah(10000),
+    );
     await tester.pump(const Duration(seconds: 5));
     await tester.pumpAndSettle();
     await save();
@@ -188,10 +201,8 @@ void main() {
     expect(find.text(AppStrings.jumlahWajib), findsOneWidget);
 
     for (final (input, message) in [
-      ('abc', AppStrings.jumlahHarusAngka),
-      ('1,5', AppStrings.jumlahHarusAngka),
+      ('abc', AppStrings.jumlahWajib),
       ('0', AppStrings.jumlahHarusLebihDari0),
-      ('-1', AppStrings.jumlahHarusLebihDari0),
     ]) {
       await tester.enterText(amount, input);
       await tester.tap(save);

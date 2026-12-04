@@ -8,9 +8,7 @@ import 'package:dompet_mahasiswa/domain/entities/transaksi.dart';
 import 'package:dompet_mahasiswa/pages/dompet_list_page.dart';
 import 'package:dompet_mahasiswa/utils/app_strings.dart';
 import 'package:dompet_mahasiswa/utils/currency_format.dart';
-import 'package:dompet_mahasiswa/widgets/app_button.dart';
 import 'package:dompet_mahasiswa/widgets/app_card.dart';
-import 'package:dompet_mahasiswa/widgets/app_page_header.dart';
 import 'package:dompet_mahasiswa/widgets/summary_card.dart';
 import 'package:dompet_mahasiswa/widgets/icon_tile.dart';
 import 'package:flutter/material.dart';
@@ -60,22 +58,12 @@ void main() {
     final bank = find.widgetWithText(AppCard, 'Bank');
     await _tungguWidget(tester, bank);
 
-    expect(
-      find.widgetWithText(AppPageHeader, AppStrings.dompetSaya),
-      findsOneWidget,
-    );
+    expect(find.text(AppStrings.dompetSaya), findsOneWidget);
     expect(find.text(AppStrings.totalSaldoSemuaDompet), findsOneWidget);
     expect(find.text(AppStrings.semuaDompet), findsOneWidget);
     expect(find.text(AppStrings.dompetAktif(2)), findsOneWidget);
-    expect(find.text(AppStrings.tambahDompetAksi), findsOneWidget);
-    expect(
-      tester
-          .widget<AppButton>(
-            find.widgetWithText(AppButton, AppStrings.tambahDompetAksi),
-          )
-          .variant,
-      AppButtonVariant.secondary,
-    );
+    expect(find.text(AppStrings.tambahDompetAksi), findsNothing);
+    expect(find.byTooltip(AppStrings.tambahDompet), findsOneWidget);
     expect(
       tester.getSize(find.byType(SummaryCard)).width,
       tester.getSize(bank).width,
@@ -88,12 +76,9 @@ void main() {
       ),
       findsOneWidget,
     );
-    final aksi = tester.widgetList<AppIconButton>(
-      find.descendant(of: bank, matching: find.byType(AppIconButton)),
-    );
     expect(
-      aksi.map((tombol) => tombol.variant),
-      containsAll([IconTileVariant.edit, IconTileVariant.delete]),
+      find.descendant(of: bank, matching: find.byType(AppIconButton)),
+      findsNothing,
     );
     expect(tester.takeException(), isNull);
 
@@ -103,10 +88,8 @@ void main() {
       matching: find.byType(TextFormField),
     );
     await _tungguWidget(tester, nama);
-    expect(
-      find.widgetWithText(AppPageHeader, AppStrings.ubahDompet),
-      findsOneWidget,
-    );
+    expect(find.text(AppStrings.ubahDompet), findsOneWidget);
+    expect(find.bySemanticsIdentifier('dompet_hapus'), findsOneWidget);
     expect(find.text(AppStrings.saldoSaatIni), findsOneWidget);
     expect(find.text(AppStrings.simpanPerubahan), findsOneWidget);
     expect(tester.widget<TextFormField>(nama).controller?.text, 'Bank');
@@ -143,26 +126,28 @@ void main() {
     final kartu = find.widgetWithText(AppCard, 'Kartu');
     await _tungguWidget(tester, kartu);
 
-    final hapus = find.byTooltip(AppStrings.hapus);
-    final tombolHapus = tester.widget<AppIconButton>(
-      find.descendant(
-        of: kartu,
-        matching: find.byWidgetPredicate(
-          (widget) =>
-              widget is AppIconButton &&
-              widget.variant == IconTileVariant.delete,
-        ),
-      ),
+    await tester.tap(kartu);
+    await _tungguWidget(tester, find.text(AppStrings.saldoSaatIni));
+    final hapus = find.bySemanticsIdentifier('dompet_hapus');
+    expect(
+      tester
+          .widget<AppIconButton>(
+            find.descendant(of: hapus, matching: find.byType(AppIconButton)),
+          )
+          .variant,
+      IconTileVariant.delete,
     );
-    expect(tombolHapus.variant, IconTileVariant.delete);
     await tester.tap(hapus);
-    await tester.pumpAndSettle();
+    await _tungguWidget(tester, find.text(AppStrings.hapusDompetJudul));
     await tester.tap(find.text(AppStrings.batal));
-    await tester.pumpAndSettle();
-    expect(kartu, findsOneWidget);
+    await _tungguWidget(tester, find.text(AppStrings.ubahDompet));
+    tester.state<NavigatorState>(find.byType(Navigator)).pop();
+    await _tungguWidget(tester, kartu);
 
+    await tester.tap(kartu);
+    await _tungguWidget(tester, find.text(AppStrings.saldoSaatIni));
     await tester.tap(hapus);
-    await tester.pumpAndSettle();
+    await _tungguWidget(tester, find.text(AppStrings.hapusDompetJudul));
     await tester.tap(find.text(AppStrings.hapus));
     await _tungguWidget(tester, find.text(AppStrings.belumAdaDompet));
   });
@@ -176,7 +161,7 @@ void main() {
     await tester.pumpWidget(const MaterialApp(home: DompetListPage()));
     final kartu = find.widgetWithText(AppCard, 'Tunai');
     await _tungguWidget(tester, kartu);
-    await tester.tap(find.text(AppStrings.tambahDompetAksi));
+    await tester.tap(find.byTooltip(AppStrings.tambahDompet));
     await _tungguWidget(tester, find.byType(TextFormField));
 
     await tester.runAsync(DatabaseHelper.reset);
@@ -230,12 +215,22 @@ void main() {
     });
 
     await tester.pumpWidget(const MaterialApp(home: DompetListPage()));
+    final bank = find.widgetWithText(AppCard, 'Bank');
     await _tungguWidget(tester, find.text(formatRupiah(50000)));
-    await tester.tap(find.byTooltip(AppStrings.hapus));
-    await tester.pumpAndSettle();
+    await tester.tap(bank);
+    await _tungguWidget(tester, find.text(AppStrings.saldoSaatIni));
+    await tester.tap(find.bySemanticsIdentifier('dompet_hapus'));
+    await _tungguWidget(tester, find.text(AppStrings.hapusDompetJudul));
     await tester.tap(find.text(AppStrings.hapus));
-    await _tungguWidget(tester, find.text(AppStrings.dompetTidakBisaDihapus));
-    expect(find.text('Bank'), findsOneWidget);
+    await _tungguWidget(
+      tester,
+      find.text(AppStrings.dompetTidakBisaDihapusJudul),
+    );
+    expect(find.text(AppStrings.dompetTidakBisaDihapus), findsOneWidget);
+    await tester.tap(find.text(AppStrings.mengerti));
+    await _tungguWidget(tester, find.text(AppStrings.ubahDompet));
+    tester.state<NavigatorState>(find.byType(Navigator)).pop();
+    await _tungguWidget(tester, bank);
   });
 }
 

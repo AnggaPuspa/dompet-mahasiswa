@@ -25,7 +25,15 @@ Future<void> loadProofFonts() async {
   await text.load();
 
   final home = Platform.environment['HOME'];
+  final flutterRoot = Platform.environment['FLUTTER_ROOT'];
   final icons = [
+    if (flutterRoot != null)
+      File(
+        '$flutterRoot/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf',
+      ),
+    File(
+      '/tmp/flutter/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf',
+    ),
     File(
       '/tmp/flutter-sdk/flutter/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf',
     ),

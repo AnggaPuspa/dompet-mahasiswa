@@ -2,17 +2,15 @@ import 'package:dompet_mahasiswa/database/database_helper.dart';
 import 'package:dompet_mahasiswa/domain/entities/kategori.dart';
 import 'package:dompet_mahasiswa/domain/value_objects/jenis_kategori.dart';
 import 'package:dompet_mahasiswa/pages/kategori_form_page.dart';
+import 'package:dompet_mahasiswa/theme/app_colors.dart';
 import 'package:dompet_mahasiswa/theme/app_spacing.dart';
 import 'package:dompet_mahasiswa/theme/app_text_styles.dart';
 import 'package:dompet_mahasiswa/utils/app_assets.dart';
 import 'package:dompet_mahasiswa/utils/app_strings.dart';
 import 'package:dompet_mahasiswa/utils/snackbar_helper.dart';
 import 'package:dompet_mahasiswa/widgets/app_badge.dart';
-import 'package:dompet_mahasiswa/widgets/app_button.dart';
 import 'package:dompet_mahasiswa/widgets/app_filter_chip.dart';
-import 'package:dompet_mahasiswa/widgets/app_page_header.dart';
 import 'package:dompet_mahasiswa/widgets/category_card.dart';
-import 'package:dompet_mahasiswa/widgets/confirm_dialog.dart';
 import 'package:dompet_mahasiswa/widgets/empty_state.dart';
 import 'package:flutter/material.dart';
 
@@ -29,7 +27,6 @@ class _KategoriListPageState extends State<KategoriListPage> {
   JenisKategori? _filter;
   bool _loading = true;
   bool _loadFailed = false;
-  bool _deleting = false;
 
   @override
   void initState() {
@@ -55,15 +52,6 @@ class _KategoriListPageState extends State<KategoriListPage> {
     }
   }
 
-  Future<void> _showTidakBisaDihapus() {
-    return ConfirmDialog.show(
-      context,
-      title: AppStrings.kategoriTidakBisaDihapusJudul,
-      message: AppStrings.kategoriTidakBisaDihapus,
-      variant: ConfirmDialogVariant.info,
-    );
-  }
-
   Future<void> _openForm([Kategori? category]) async {
     final saved = await Navigator.of(context).push<bool>(
       MaterialPageRoute(builder: (_) => KategoriFormPage(id: category?.id)),
@@ -71,46 +59,6 @@ class _KategoriListPageState extends State<KategoriListPage> {
     if (mounted && saved == true) {
       _filter = null;
       await _load();
-    }
-  }
-
-  Future<void> _delete(Kategori category) async {
-    final id = category.id;
-    if (id == null || _deleting) return;
-    setState(() => _deleting = true);
-    try {
-      final confirmed = await ConfirmDialog.show(
-        context,
-        title: AppStrings.hapusKategoriJudul,
-        message: AppStrings.konfirmasiHapusKategori(category.nama),
-        confirmLabel: AppStrings.hapus,
-        cancelLabel: AppStrings.batal,
-        isDanger: true,
-      );
-      if (!mounted || !confirmed) return;
-      if (await _database.isKategoriUsedInTransaksi(id)) {
-        if (mounted) await _showTidakBisaDihapus();
-        return;
-      }
-      try {
-        await _database.deleteKategori(id);
-      } catch (_) {
-        // A transaction can start using the category after the first check.
-        if (!await _database.isKategoriUsedInTransaksi(id)) rethrow;
-        if (mounted) await _showTidakBisaDihapus();
-        return;
-      }
-      if (!mounted) return;
-      await _load();
-      if (mounted && !_loadFailed) {
-        showSuccessSnackbar(context, AppStrings.kategoriDihapus);
-      }
-    } catch (_) {
-      if (mounted) {
-        showErrorSnackbar(context, AppStrings.gagalMenghapusKategori);
-      }
-    } finally {
-      if (mounted) setState(() => _deleting = false);
     }
   }
 
@@ -131,10 +79,45 @@ class _KategoriListPageState extends State<KategoriListPage> {
               ),
               child: Column(
                 children: [
-                  const AppPageHeader(title: AppStrings.kategori),
+                  _header(),
                   const SizedBox(height: AppSpacing.s24),
                   Expanded(child: _buildContent()),
                 ],
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _header() {
+    return SizedBox(
+      height: AppSpacing.s24,
+      child: Row(
+        children: [
+          const SizedBox(width: AppSpacing.s24, height: AppSpacing.s24),
+          Expanded(
+            child: Text(
+              AppStrings.kategori,
+              textAlign: TextAlign.center,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: AppTextStyles.heading19,
+            ),
+          ),
+          SizedBox(
+            width: AppSpacing.s24,
+            height: AppSpacing.s24,
+            child: OverflowBox(
+              minWidth: 48,
+              maxWidth: 48,
+              minHeight: 48,
+              maxHeight: 48,
+              child: IconButton(
+                tooltip: AppStrings.tambahKategori,
+                onPressed: () => _openForm(),
+                icon: const Icon(Icons.add, color: AppColors.primary),
               ),
             ),
           ),
@@ -174,9 +157,7 @@ class _KategoriListPageState extends State<KategoriListPage> {
       children: [
         AppFilterChipBar<JenisKategori?>(
           selected: filter,
-          onSelected: _deleting
-              ? null
-              : (value) => setState(() => _filter = value),
+          onSelected: (value) => setState(() => _filter = value),
           options: const [
             AppFilterOption(value: null, label: AppStrings.semua),
             AppFilterOption(
@@ -213,15 +194,8 @@ class _KategoriListPageState extends State<KategoriListPage> {
             jenis: category.jenis,
             style: CategoryCardStyle.forCategory(category.nama, category.jenis),
             margin: const EdgeInsets.only(bottom: AppSpacing.s16),
-            onTap: _deleting ? null : () => _openForm(category),
-            onEdit: _deleting ? null : () => _openForm(category),
-            onDelete: _deleting ? null : () => _delete(category),
+            onTap: () => _openForm(category),
           ),
-        AppButton(
-          label: AppStrings.tambahKategoriAksi,
-          variant: AppButtonVariant.secondary,
-          onPressed: _deleting ? null : () => _openForm(),
-        ),
       ],
     );
   }

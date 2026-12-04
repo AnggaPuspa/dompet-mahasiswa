@@ -3,10 +3,10 @@ import 'dart:ui';
 import 'package:dompet_mahasiswa/pages/dashboard_page.dart';
 import 'package:dompet_mahasiswa/pages/dompet_list_page.dart';
 import 'package:dompet_mahasiswa/pages/kategori_list_page.dart';
+import 'package:dompet_mahasiswa/pages/riwayat_page.dart';
 import 'package:dompet_mahasiswa/pages/transaksi_form_page.dart';
 import 'package:dompet_mahasiswa/theme/app_colors.dart';
 import 'package:dompet_mahasiswa/theme/app_spacing.dart';
-import 'package:dompet_mahasiswa/theme/app_text_styles.dart';
 import 'package:dompet_mahasiswa/utils/app_assets.dart';
 import 'package:dompet_mahasiswa/utils/app_strings.dart';
 import 'package:flutter/material.dart';
@@ -74,7 +74,11 @@ class _MainShellState extends State<MainShell> {
           ),
           const DompetListPage(),
           const SizedBox.shrink(),
-          const _PlaceholderTab(title: AppStrings.riwayat),
+          RiwayatPage(
+            isActive: _index == _tabRiwayat,
+            onOpenWallets: () => _select(_tabDompet),
+            onOpenCategories: () => _select(_tabKategori),
+          ),
           const KategoriListPage(),
         ],
       ),
@@ -107,6 +111,9 @@ class ShellNavigationBar extends StatelessWidget {
 
   /// Diameter lingkaran tombol tambah, tanpa blur.
   static const double fabExtent = 44;
+
+  /// Area ketuk tombol tambah. Lebih besar dari lingkaran visual 44.
+  static const double fabHitExtent = 56;
 
   /// Kanvas elips. Lebih besar dari [fabExtent] karena blur ikut tergambar.
   static const double fabAssetExtent = 80;
@@ -210,6 +217,42 @@ class ShellNavigationBar extends StatelessWidget {
   }
 }
 
+/// Slot layout tetap 24. Area ketuk melebar ke 48 tanpa menggeser ikon.
+class _ExpandHit extends StatelessWidget {
+  const _ExpandHit({required this.onTap, required this.child});
+
+  final VoidCallback onTap;
+  final Widget child;
+
+  static const double hitExtent = 48;
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      width: AppSpacing.s24,
+      height: AppSpacing.s24,
+      child: OverflowBox(
+        minWidth: hitExtent,
+        maxWidth: hitExtent,
+        minHeight: hitExtent,
+        maxHeight: hitExtent,
+        child: Material(
+          type: MaterialType.transparency,
+          child: InkWell(
+            onTap: onTap,
+            customBorder: const CircleBorder(),
+            child: SizedBox(
+              width: hitExtent,
+              height: hitExtent,
+              child: Center(child: child),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 class _NavButton extends StatelessWidget {
   const _NavButton({
     required this.semanticsId,
@@ -234,14 +277,9 @@ class _NavButton extends StatelessWidget {
       button: true,
       child: Tooltip(
         message: label,
-        child: InkWell(
+        child: _ExpandHit(
           onTap: onPressed,
-          customBorder: const CircleBorder(),
-          child: SizedBox(
-            width: AppSpacing.s24,
-            height: AppSpacing.s24,
-            child: ShellNavIcon(asset: asset, color: color, selected: selected),
-          ),
+          child: ShellNavIcon(asset: asset, color: color, selected: selected),
         ),
       ),
     );
@@ -319,12 +357,12 @@ class _AddButton extends StatelessWidget {
           Positioned(
             left:
                 ShellNavigationBar.fabCircleCenterX -
-                ShellNavigationBar.fabExtent / 2,
+                ShellNavigationBar.fabHitExtent / 2,
             top:
                 ShellNavigationBar.fabCircleCenterY -
-                ShellNavigationBar.fabExtent / 2,
-            width: ShellNavigationBar.fabExtent,
-            height: ShellNavigationBar.fabExtent,
+                ShellNavigationBar.fabHitExtent / 2,
+            width: ShellNavigationBar.fabHitExtent,
+            height: ShellNavigationBar.fabHitExtent,
             child: Semantics(
               identifier: 'nav_transaksi',
               button: true,
@@ -344,29 +382,6 @@ class _AddButton extends StatelessWidget {
             ),
           ),
         ],
-      ),
-    );
-  }
-}
-
-class _PlaceholderTab extends StatelessWidget {
-  const _PlaceholderTab({required this.title});
-
-  final String title;
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: Text(title)),
-      body: Center(
-        child: Padding(
-          padding: AppSpacing.pad20,
-          child: Text(
-            AppStrings.halamanBelumSiap,
-            style: AppTextStyles.body.copyWith(color: AppColors.textMuted),
-            textAlign: TextAlign.center,
-          ),
-        ),
       ),
     );
   }

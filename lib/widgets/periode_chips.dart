@@ -45,12 +45,16 @@ class PeriodeChips extends StatelessWidget {
     required this.items,
     required this.selectedId,
     this.onSelected,
+    this.controller,
   });
 
   final Periode periode;
   final List<PeriodeChipData> items;
   final String? selectedId;
   final ValueChanged<String>? onSelected;
+
+  /// Kalau diisi, pemanggil bisa menggeser kartu terpilih ke tengah.
+  final ScrollController? controller;
 
   static const double frameHeight = 84;
 
@@ -63,6 +67,7 @@ class PeriodeChips extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return SingleChildScrollView(
+      controller: controller,
       scrollDirection: Axis.horizontal,
       child: Row(
         children: [
