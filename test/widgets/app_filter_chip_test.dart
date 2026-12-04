@@ -18,19 +18,7 @@ void main() {
     );
 
     expect(find.text(AppStrings.pemasukan), findsOneWidget);
-    expect(
-      tester
-          .widget<Material>(
-            find
-                .descendant(
-                  of: find.byType(AppFilterChip),
-                  matching: find.byType(Material),
-                )
-                .first,
-          )
-          .color,
-      AppColors.primary,
-    );
+    expect(_chipColor(tester), AppColors.primary);
   });
 
   testWidgets('chip tidak terpilih berlatar lilac', (tester) async {
@@ -39,19 +27,7 @@ void main() {
       const AppFilterChip(label: AppStrings.semua, selected: false),
     );
 
-    expect(
-      tester
-          .widget<Material>(
-            find
-                .descendant(
-                  of: find.byType(AppFilterChip),
-                  matching: find.byType(Material),
-                )
-                .first,
-          )
-          .color,
-      AppColors.tintLilac,
-    );
+    expect(_chipColor(tester), AppColors.tintLilac);
   });
 
   testWidgets('bar filter mengembalikan nilai termasuk semua', (tester) async {
@@ -83,4 +59,16 @@ void main() {
     await tester.pump();
     expect(selected, JenisKategori.pengeluaran);
   });
+}
+
+Color? _chipColor(WidgetTester tester) {
+  final materials = tester.widgetList<Material>(
+    find.descendant(
+      of: find.byType(AppFilterChip),
+      matching: find.byType(Material),
+    ),
+  );
+  return materials
+      .map((material) => material.color)
+      .firstWhere((color) => color != null && color != Colors.transparent);
 }

@@ -8,6 +8,7 @@ import 'package:dompet_mahasiswa/utils/date_format.dart';
 import 'package:dompet_mahasiswa/utils/currency_format.dart';
 import 'package:dompet_mahasiswa/utils/snackbar_helper.dart';
 import 'package:dompet_mahasiswa/widgets/app_button.dart';
+import 'package:dompet_mahasiswa/widgets/confirm_dialog.dart';
 import 'package:dompet_mahasiswa/widgets/app_dropdown_form_field.dart';
 import 'package:dompet_mahasiswa/widgets/app_page_header.dart';
 import 'package:dompet_mahasiswa/widgets/app_text_field.dart';
@@ -34,13 +35,18 @@ class TransaksiFormPage extends StatefulWidget {
 class _TransaksiFormPageState extends State<TransaksiFormPage> {
   final _form = GlobalKey<FormState>();
   String? _balanceError;
-  static final _integer = RegExp(r'^-?[0-9]+$');
 
   String? _validateAmount(String? value) {
     final input = value?.trim() ?? '';
     if (input.isEmpty) return AppStrings.jumlahWajib;
-    final amount = _integer.hasMatch(input) ? int.tryParse(input) : null;
-    if (amount == null) return AppStrings.jumlahHarusAngka;
+    final amount = parseRupiah(input);
+    if (amount == null) {
+      if (RegExp(r'^-?[0-9]+$').hasMatch(input)) {
+        final nilai = int.parse(input);
+        if (nilai <= 0) return AppStrings.jumlahHarusLebihDari0;
+      }
+      return AppStrings.jumlahHarusAngka;
+    }
     if (amount <= 0) return AppStrings.jumlahHarusLebihDari0;
     return _balanceError;
   }
@@ -55,6 +61,7 @@ class _TransaksiFormPageState extends State<TransaksiFormPage> {
   bool _loading = true;
   bool _loadFailed = false;
   bool _saving = false;
+  bool _deleting = false;
 
   @override
   void initState() {
@@ -83,7 +90,7 @@ class _TransaksiFormPageState extends State<TransaksiFormPage> {
         if (date == null) throw FormatException(previous.tanggal);
         _date = date;
         _dateController.text = formatTanggal(date);
-        _amount.text = previous.jumlah.toString();
+        _amount.text = formatRupiah(previous.jumlah);
         _note.text = previous.catatan ?? '';
       }
       setState(() {
@@ -115,7 +122,7 @@ class _TransaksiFormPageState extends State<TransaksiFormPage> {
     if (_form.currentState?.validate() != true) return;
     final walletId = _walletId;
     final categoryId = _categoryId;
-    final amount = int.tryParse(_amount.text.trim());
+    final amount = parseRupiah(_amount.text);
     if (walletId == null || categoryId == null || amount == null) return;
     final id = widget.id;
     final note = _note.text.trim();
@@ -191,6 +198,32 @@ class _TransaksiFormPageState extends State<TransaksiFormPage> {
     if (_balanceError == null) return;
     _balanceError = null;
     _form.currentState?.validate();
+  }
+
+  Future<void> _delete() async {
+    final id = widget.id;
+    if (id == null || _deleting || _saving) return;
+    setState(() => _deleting = true);
+    try {
+      final confirmed = await ConfirmDialog.show(
+        context,
+        title: AppStrings.hapusTransaksiJudul,
+        message: AppStrings.hapusTransaksiPesan,
+        confirmLabel: AppStrings.hapus,
+        isDanger: true,
+      );
+      if (!mounted || !confirmed) return;
+      await _database.deleteTransaksi(id);
+      if (!mounted) return;
+      showSuccessSnackbar(context, AppStrings.transaksiDihapus);
+      Navigator.pop(context, true);
+    } catch (_) {
+      if (mounted) {
+        showErrorSnackbar(context, AppStrings.gagalMenghapusTransaksi);
+      }
+    } finally {
+      if (mounted) setState(() => _deleting = false);
+    }
   }
 
   late DateTime _date = DateUtils.dateOnly(DateTime.now());
@@ -330,6 +363,7 @@ class _TransaksiFormPageState extends State<TransaksiFormPage> {
                   enabled: !_saving,
                   hint: AppStrings.hintJumlahTransaksi,
                   keyboardType: TextInputType.number,
+                  inputFormatters: rupiahInputFormatters,
                   validator: _validateAmount,
                   onChanged: (_) => _balanceError = null,
                 ),
@@ -373,8 +407,22 @@ class _TransaksiFormPageState extends State<TransaksiFormPage> {
         AppButton(
           label: AppStrings.simpanTransaksi,
           isLoading: _saving,
-          onPressed: _submit,
+          onPressed: _deleting ? null : _submit,
         ),
+        if (widget.id != null) ...[
+          const SizedBox(height: AppSpacing.s12),
+          Semantics(
+            identifier: 'transaksi_hapus',
+            button: true,
+            child: AppButton(
+              key: const Key('transaksi_hapus'),
+              label: AppStrings.hapus,
+              variant: AppButtonVariant.textDanger,
+              isLoading: _deleting,
+              onPressed: _saving ? null : _delete,
+            ),
+          ),
+        ],
       ],
     );
   }

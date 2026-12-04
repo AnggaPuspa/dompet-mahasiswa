@@ -7,13 +7,9 @@ import 'package:dompet_mahasiswa/theme/app_text_styles.dart';
 import 'package:dompet_mahasiswa/utils/app_assets.dart';
 import 'package:dompet_mahasiswa/utils/app_strings.dart';
 import 'package:dompet_mahasiswa/utils/currency_format.dart';
-import 'package:dompet_mahasiswa/utils/snackbar_helper.dart';
 import 'package:dompet_mahasiswa/widgets/app_badge.dart';
-import 'package:dompet_mahasiswa/widgets/app_button.dart';
 import 'package:dompet_mahasiswa/widgets/app_card.dart';
-import 'package:dompet_mahasiswa/widgets/app_page_header.dart';
 import 'package:dompet_mahasiswa/widgets/category_card.dart';
-import 'package:dompet_mahasiswa/widgets/confirm_dialog.dart';
 import 'package:dompet_mahasiswa/widgets/empty_state.dart';
 import 'package:dompet_mahasiswa/widgets/icon_tile.dart';
 import 'package:dompet_mahasiswa/widgets/summary_card.dart';
@@ -36,7 +32,6 @@ class _DompetListPageState extends State<DompetListPage> {
   int _totalSaldo = 0;
   bool _memuat = true;
   bool _gagal = false;
-  bool _menghapus = false;
   int _generasi = 0;
 
   @override
@@ -99,45 +94,6 @@ class _DompetListPageState extends State<DompetListPage> {
     }
   }
 
-  Future<void> _hapus(_BarisDompet item) async {
-    if (_menghapus) return;
-    setState(() => _menghapus = true);
-
-    try {
-      final konfirmasi = await ConfirmDialog.show(
-        context,
-        title: AppStrings.hapusDompetJudul,
-        message: AppStrings.konfirmasiHapusDompet(item.nama),
-        confirmLabel: AppStrings.hapus,
-        cancelLabel: AppStrings.batal,
-        isDanger: true,
-      );
-      if (!mounted || !konfirmasi) return;
-
-      if (await _database.isDompetUsedInTransaksi(item.id)) {
-        if (mounted) {
-          showErrorSnackbar(context, AppStrings.dompetTidakBisaDihapus);
-        }
-        return;
-      }
-      if (!mounted) return;
-
-      final jumlah = await _database.deleteDompet(item.id);
-      if (!mounted) return;
-      await _muat(pertahankan: true);
-      if (!mounted || _gagal) return;
-      if (jumlah > 0) {
-        showSuccessSnackbar(context, AppStrings.dompetDihapus);
-      } else {
-        showErrorSnackbar(context, AppStrings.gagalMenghapusDompet);
-      }
-    } catch (_) {
-      if (mounted) showErrorSnackbar(context, AppStrings.gagalMenghapusDompet);
-    } finally {
-      if (mounted) setState(() => _menghapus = false);
-    }
-  }
-
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -155,10 +111,45 @@ class _DompetListPageState extends State<DompetListPage> {
               ),
               child: Column(
                 children: [
-                  const AppPageHeader(title: AppStrings.dompetSaya),
+                  _header(),
                   const SizedBox(height: AppSpacing.s24),
                   Expanded(child: _isi()),
                 ],
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _header() {
+    return SizedBox(
+      height: AppSpacing.s24,
+      child: Row(
+        children: [
+          const SizedBox(width: AppSpacing.s24, height: AppSpacing.s24),
+          Expanded(
+            child: Text(
+              AppStrings.dompetSaya,
+              textAlign: TextAlign.center,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: AppTextStyles.heading19,
+            ),
+          ),
+          SizedBox(
+            width: AppSpacing.s24,
+            height: AppSpacing.s24,
+            child: OverflowBox(
+              minWidth: 48,
+              maxWidth: 48,
+              minHeight: 48,
+              maxHeight: 48,
+              child: IconButton(
+                tooltip: AppStrings.tambahDompet,
+                onPressed: () => _bukaForm(),
+                icon: const Icon(Icons.add, color: AppColors.primary),
               ),
             ),
           ),
@@ -173,9 +164,7 @@ class _DompetListPageState extends State<DompetListPage> {
       item: item,
       warna: WalletCardVariant.values[index % WalletCardVariant.values.length],
       margin: const EdgeInsets.only(bottom: AppSpacing.s16),
-      onTap: _menghapus ? null : () => _bukaForm(id: item.id),
-      onEdit: _menghapus ? null : () => _bukaForm(id: item.id),
-      onDelete: _menghapus ? null : () => _hapus(item),
+      onTap: () => _bukaForm(id: item.id),
     );
   }
 
@@ -197,7 +186,7 @@ class _DompetListPageState extends State<DompetListPage> {
         title: AppStrings.belumAdaDompet,
         message: AppStrings.belumAdaDompetPesan,
         actionLabel: AppStrings.tambahDompet,
-        onAction: _menghapus ? null : () => _bukaForm(),
+        onAction: () => _bukaForm(),
       );
     }
 
@@ -227,11 +216,6 @@ class _DompetListPageState extends State<DompetListPage> {
         ),
         const SizedBox(height: AppSpacing.s16),
         for (var i = 0; i < _daftar.length; i++) _kartu(_daftar[i], i),
-        AppButton(
-          label: AppStrings.tambahDompetAksi,
-          variant: AppButtonVariant.secondary,
-          onPressed: _menghapus ? null : () => _bukaForm(),
-        ),
       ],
     );
   }
@@ -244,16 +228,12 @@ class _KartuDompet extends StatelessWidget {
     required this.warna,
     required this.margin,
     required this.onTap,
-    required this.onEdit,
-    required this.onDelete,
   });
 
   final _BarisDompet item;
   final WalletCardVariant warna;
   final EdgeInsetsGeometry margin;
   final VoidCallback? onTap;
-  final VoidCallback? onEdit;
-  final VoidCallback? onDelete;
 
   @override
   Widget build(BuildContext context) {
@@ -293,9 +273,6 @@ class _KartuDompet extends StatelessWidget {
               ],
             ),
           ),
-          AppIconButton(variant: IconTileVariant.edit, onPressed: onEdit),
-          const SizedBox(width: AppSpacing.s8),
-          AppIconButton(variant: IconTileVariant.delete, onPressed: onDelete),
         ],
       ),
     );

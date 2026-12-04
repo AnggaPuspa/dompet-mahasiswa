@@ -6,6 +6,7 @@ import 'package:dompet_mahasiswa/domain/entities/kategori.dart';
 import 'package:dompet_mahasiswa/domain/entities/transaksi.dart';
 import 'package:dompet_mahasiswa/domain/value_objects/jenis_kategori.dart';
 import 'package:dompet_mahasiswa/main.dart';
+import 'package:dompet_mahasiswa/pages/main_shell.dart';
 import 'package:dompet_mahasiswa/pages/riwayat_page.dart';
 import 'package:dompet_mahasiswa/theme/app_theme.dart';
 import 'package:dompet_mahasiswa/utils/app_strings.dart';
@@ -57,13 +58,12 @@ void main() {
     await _pumpPage(tester);
     await _waitFor(tester, find.text(AppStrings.belumAdaTransaksi));
 
-    expect(find.text(AppStrings.riwayat), findsOneWidget);
+    expect(find.text(AppStrings.riwayatTransaksi), findsOneWidget);
     expect(find.text(AppStrings.pesanBelumAdaTransaksi), findsOneWidget);
     expect(find.text(AppStrings.tidakAdaTransaksi), findsNothing);
     expect(find.text(AppStrings.tidakAdaTransaksiFilter), findsNothing);
-    expect(find.text(AppStrings.semuaBulan), findsOneWidget);
     expect(find.text(AppStrings.semua), findsOneWidget);
-    expect(find.text(AppStrings.tambahTransaksi), findsOneWidget);
+    expect(find.text(AppStrings.tambahTransaksi), findsNothing);
     expect(find.byType(EmptyState), findsOneWidget);
     expect(find.byType(TransactionCard), findsNothing);
 
@@ -202,9 +202,9 @@ void main() {
     );
     await _waitFor(tester, find.text(AppStrings.tidakAdaTransaksi));
     expect(find.text(AppStrings.tidakAdaTransaksiFilter), findsOneWidget);
+    expect(find.text(AppStrings.tambahTransaksi), findsNothing);
     expect(find.text(AppStrings.belumAdaTransaksi), findsNothing);
     expect(find.text(AppStrings.pesanBelumAdaTransaksi), findsNothing);
-    expect(find.text(AppStrings.semuaBulan), findsOneWidget);
     expect(find.text('Gaji'), findsWidgets);
     await _pumpIllustration(tester);
     await captureFinder(
@@ -216,7 +216,10 @@ void main() {
     await _tapIn(
       tester,
       find.byKey(const Key('riwayat-bulan')),
-      find.text(AppStrings.semuaBulan),
+      find.descendant(
+        of: find.byKey(const Key('riwayat-bulan')),
+        matching: find.text(_shortMonth(now)),
+      ),
     );
     await _waitFor(
       tester,
@@ -241,7 +244,7 @@ void main() {
       tester,
       find.text(AppStrings.dompetDanCatatan('GoPay', 'Nasi')),
     );
-    expect(find.byType(TransactionCard), findsNWidgets(3));
+    expect(find.byType(TransactionCard), findsNWidgets(2));
 
     await _tapIn(
       tester,
@@ -254,13 +257,31 @@ void main() {
     );
     expect(
       find.text(AppStrings.dompetDanCatatan('GoPay', 'Lalu')),
-      findsOneWidget,
+      findsNothing,
     );
     expect(
       find.text(AppStrings.dompetDanCatatan('GoPay', 'Nasi')),
       findsOneWidget,
     );
-    expect(find.byType(TransactionCard), findsNWidgets(2));
+    expect(find.byType(TransactionCard), findsOneWidget);
+
+    await _tapIn(
+      tester,
+      find.byKey(const Key('riwayat-bulan')),
+      find.descendant(
+        of: find.byKey(const Key('riwayat-bulan')),
+        matching: find.text(_shortMonth(lastMonth)),
+      ),
+    );
+    await _waitFor(
+      tester,
+      find.text(AppStrings.dompetDanCatatan('GoPay', 'Lalu')),
+    );
+    expect(
+      find.text(AppStrings.dompetDanCatatan('GoPay', 'Nasi')),
+      findsNothing,
+    );
+    expect(find.byType(TransactionCard), findsOneWidget);
     await captureFinder(
       tester,
       find.byKey(const Key('proof-riwayat')),
@@ -274,7 +295,7 @@ void main() {
     await tester.pump();
     await _waitFor(
       tester,
-      find.text(AppStrings.dompetDanCatatan('GoPay', 'Nasi')),
+      find.text(AppStrings.dompetDanCatatan('GoPay', 'Lalu')),
     );
   });
 
@@ -305,13 +326,11 @@ void main() {
       find.text(AppStrings.dompetDanCatatan('Tunai', 'Nasi')),
     );
 
-    await tester.tap(find.bySemanticsIdentifier('riwayat_hapus'));
-    await tester.pump();
+    await _tapHapusDiForm(tester);
     await _waitFor(tester, find.text(AppStrings.hapusTransaksiJudul));
     expect(find.text(AppStrings.hapusTransaksiPesan), findsOneWidget);
-    expect(find.text(AppStrings.hapus), findsOneWidget);
+    expect(find.text(AppStrings.hapus), findsWidgets);
     expect(find.text(AppStrings.batal), findsOneWidget);
-    expect(find.text(AppStrings.ubahTransaksi), findsNothing);
 
     await captureFinder(
       tester,
@@ -322,20 +341,15 @@ void main() {
     await tester.tap(find.text(AppStrings.batal));
     await tester.pump();
     await _waitUntilGone(tester, find.text(AppStrings.hapusTransaksiJudul));
-    expect(
-      find.text(AppStrings.dompetDanCatatan('Tunai', 'Nasi')),
-      findsOneWidget,
-    );
     final afterCancel = await tester.runAsync(
       () => DatabaseHelper.instance.getAllTransaksi(),
     );
     expect(afterCancel, hasLength(1));
 
-    await tester.tap(find.bySemanticsIdentifier('riwayat_hapus'));
-    await tester.pump();
+    await _tapHapusDiFormYangTerbuka(tester);
     await _waitFor(tester, find.text(AppStrings.hapusTransaksiJudul));
     await tester.runAsync(() async {
-      await tester.tap(find.text(AppStrings.hapus));
+      await tester.tap(find.text(AppStrings.hapus).last);
     });
     await _waitFor(tester, find.text(AppStrings.transaksiDihapus));
     await _waitFor(tester, find.text(AppStrings.belumAdaTransaksi));
@@ -411,16 +425,17 @@ void main() {
 
     await tester.tap(find.byTooltip(AppStrings.riwayat));
     await tester.pump();
-    await _waitFor(tester, find.bySemanticsIdentifier('riwayat_hapus'));
-    await tester.tap(find.bySemanticsIdentifier('riwayat_hapus'));
-    await tester.pump();
-    await _waitFor(tester, find.text(AppStrings.hapus));
+    await _waitFor(tester, find.byType(TransactionCard));
+    await _tapHapusDiForm(tester);
+    await _waitFor(tester, find.text(AppStrings.hapusTransaksiJudul));
     await tester.runAsync(() async {
-      await tester.tap(find.text(AppStrings.hapus));
+      await tester.tap(find.text(AppStrings.hapus).last);
     });
     await _waitFor(tester, find.text(AppStrings.transaksiDihapus));
+    await _waitFor(tester, find.text(AppStrings.riwayatTransaksi));
 
-    await tester.tap(find.byTooltip(AppStrings.dashboard));
+    await _tapNav(tester, 'nav_dashboard');
+    await _advanceRoute(tester);
     await tester.pump();
     await _waitFor(tester, find.text(AppStrings.totalNominal(formatRupiah(0))));
     expect(
@@ -428,6 +443,39 @@ void main() {
       findsNothing,
     );
   });
+}
+
+Future<void> _tapNav(WidgetTester tester, String semanticsId) async {
+  await tester.ensureVisible(find.byType(ShellNavigationBar));
+  final tab = find.bySemanticsIdentifier(semanticsId);
+  await _waitFor(tester, tab);
+  final target = tester.getRect(tab).center;
+  await tester.tapAt(target);
+}
+
+Future<void> _advanceRoute(WidgetTester tester) async {
+  for (var attempt = 0; attempt < 15; attempt++) {
+    await tester.pump(const Duration(milliseconds: 50));
+  }
+}
+
+Future<void> _openUbahTransaksi(WidgetTester tester) async {
+  await tester.tap(find.byType(TransactionCard).first);
+  await _waitFor(tester, find.text(AppStrings.ubahTransaksi));
+  await _waitFor(tester, find.byKey(const Key('transaksi_hapus')));
+  await _advanceRoute(tester);
+}
+
+Future<void> _tapHapusDiForm(WidgetTester tester) async {
+  await _openUbahTransaksi(tester);
+  await tester.tap(find.byKey(const Key('transaksi_hapus')));
+  await tester.pump();
+}
+
+Future<void> _tapHapusDiFormYangTerbuka(WidgetTester tester) async {
+  await _waitFor(tester, find.byKey(const Key('transaksi_hapus')));
+  await tester.tap(find.byKey(const Key('transaksi_hapus')));
+  await tester.pump();
 }
 
 Future<void> _pumpPage(WidgetTester tester) async {

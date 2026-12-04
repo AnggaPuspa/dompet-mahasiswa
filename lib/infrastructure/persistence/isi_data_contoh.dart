@@ -23,13 +23,13 @@ Future<void> isiDataContohJikaKosong() async {
     Kategori(nama: 'Beasiswa', jenis: JenisKategori.pemasukan.value),
   );
   final makan = await db.insertKategori(
-    Kategori(nama: 'Makan', jenis: JenisKategori.pengeluaran.value),
+    Kategori(nama: 'Makan & Minum', jenis: JenisKategori.pengeluaran.value),
   );
   final transport = await db.insertKategori(
-    Kategori(nama: 'Transport', jenis: JenisKategori.pengeluaran.value),
+    Kategori(nama: 'Transportasi', jenis: JenisKategori.pengeluaran.value),
   );
   final kuota = await db.insertKategori(
-    Kategori(nama: 'Kuota', jenis: JenisKategori.pengeluaran.value),
+    Kategori(nama: 'Kuota & Pulsa', jenis: JenisKategori.pengeluaran.value),
   );
 
   final hariIni = DateTime.now();
@@ -88,7 +88,7 @@ Future<void> isiDataContohJikaKosong() async {
   );
   await catat(
     dompetId: utama,
-    kategoriId: transport,
+    kategoriId: kuota,
     jumlah: 25000,
     hariLalu: 4,
     catatan: 'Pulsa e-wallet',

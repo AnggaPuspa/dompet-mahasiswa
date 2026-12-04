@@ -169,6 +169,7 @@ void main() {
     final selected = tester.widget<Text>(find.text(AppStrings.pengeluaran));
     expect(selected.style?.color, AppColors.primary);
     expect(find.byType(AppButton), findsOneWidget);
+    expect(find.bySemanticsIdentifier('kategori_hapus'), findsOneWidget);
 
     await settleAssets(tester);
     await captureFinder(

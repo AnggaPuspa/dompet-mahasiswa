@@ -7,7 +7,7 @@ import 'package:dompet_mahasiswa/theme/app_spacing.dart';
 import 'package:dompet_mahasiswa/theme/app_text_styles.dart';
 import 'package:flutter/material.dart';
 
-enum AppButtonVariant { primary, secondary, danger }
+enum AppButtonVariant { primary, secondary, danger, textDanger }
 
 /// Elips ungu yang di-blur di bawah tombol primer.
 class _ButtonGlow extends StatelessWidget {
@@ -63,6 +63,10 @@ class AppButton extends StatelessWidget {
   static const double frameWidth = 331;
   static const double frameHeight = 52;
 
+  static const double textButtonHeight = 48;
+
+  bool get _isTextVariant => variant == AppButtonVariant.textDanger;
+
   @override
   Widget build(BuildContext context) {
     final enabled = onPressed != null && !isLoading;
@@ -108,21 +112,27 @@ class AppButton extends StatelessWidget {
               ],
               Text(
                 label,
-                style: AppTextStyles.heading19.copyWith(
-                  color: _foreground(enabled),
-                ),
+                style: (_isTextVariant
+                        ? AppTextStyles.bodyStrong
+                        : AppTextStyles.heading19)
+                    .copyWith(
+                      color: _foreground(enabled),
+                    ),
               ),
             ],
           );
 
     return Material(
       color: _background(enabled),
-      shape: const RoundedRectangleBorder(borderRadius: AppRadius.buttonAll),
+      shape: _isTextVariant
+          ? const RoundedRectangleBorder(borderRadius: AppRadius.mdAll)
+          : const RoundedRectangleBorder(borderRadius: AppRadius.buttonAll),
       child: InkWell(
         onTap: enabled ? onPressed : null,
-        borderRadius: AppRadius.buttonAll,
+        borderRadius:
+            _isTextVariant ? AppRadius.mdAll : AppRadius.buttonAll,
         child: SizedBox(
-          height: frameHeight,
+          height: _isTextVariant ? textButtonHeight : frameHeight,
           width: isExpanded ? double.infinity : null,
           child: Center(child: child),
         ),
@@ -131,6 +141,9 @@ class AppButton extends StatelessWidget {
   }
 
   Color _background(bool enabled) {
+    if (_isTextVariant) {
+      return Colors.transparent;
+    }
     if (!enabled) {
       return AppColors.outline;
     }
@@ -138,6 +151,7 @@ class AppButton extends StatelessWidget {
       AppButtonVariant.primary => AppColors.primary,
       AppButtonVariant.secondary => AppColors.tintLilac,
       AppButtonVariant.danger => AppColors.danger,
+      AppButtonVariant.textDanger => Colors.transparent,
     };
   }
 
@@ -149,6 +163,7 @@ class AppButton extends StatelessWidget {
       AppButtonVariant.primary => AppColors.onPrimary,
       AppButtonVariant.secondary => AppColors.primary,
       AppButtonVariant.danger => AppColors.onPrimary,
+      AppButtonVariant.textDanger => AppColors.danger,
     };
   }
 }

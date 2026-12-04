@@ -9,6 +9,13 @@ void main() {
     expect(formatRupiah(-1000), '-Rp 1.000');
   });
 
+  test('parseRupiah mengurai tampilan rupiah', () {
+    expect(parseRupiah('Rp 2.000.000'), 2000000);
+    expect(parseRupiah('10000'), 10000);
+    expect(parseRupiah('abc'), isNull);
+    expect(parseRupiah('1,5'), isNull);
+  });
+
   test('tanggal mengikuti contoh Indonesia dan iso', () {
     final date = DateTime(2026, 11, 23);
     expect(formatTanggal(date), '23 Nov 2026');
@@ -18,5 +25,10 @@ void main() {
     expect(toYearMonth(date), '2026-11');
     expect(parseIsoDate('2026-11-23'), date);
     expect(parseIsoDate('bukan-tanggal'), isNull);
+  });
+
+  test('toWeekKey memakai Senin minggu yang sama', () {
+    final selasa = DateTime(2026, 12, 2);
+    expect(toWeekKey(selasa), '2026-11-30');
   });
 }

@@ -17,6 +17,7 @@ abstract final class AppStrings {
 
   static const String dashboard = 'Dashboard';
   static const String riwayat = 'Riwayat';
+  static const String riwayatTransaksi = 'Riwayat Transaksi';
   static const String lihatRiwayat = 'Lihat Riwayat';
   static const String hariIni = 'Hari ini';
   static const String transaksi = 'Transaksi';
@@ -86,6 +87,7 @@ abstract final class AppStrings {
   static const String catatanMax200 = 'Catatan maksimal 200 karakter';
 
   static const String saldoTidakCukupPrefix = 'Saldo tidak cukup. Tersedia ';
+  static const String dompetTidakBisaDihapusJudul = 'Dompet tidak bisa dihapus';
   static const String dompetTidakBisaDihapus =
       'Dompet tidak bisa dihapus karena masih dipakai transaksi.';
   static const String kategoriTidakBisaDihapusJudul =

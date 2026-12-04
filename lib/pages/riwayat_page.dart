@@ -2,7 +2,6 @@ import 'package:dompet_mahasiswa/database/database_helper.dart';
 import 'package:dompet_mahasiswa/domain/entities/kategori.dart';
 import 'package:dompet_mahasiswa/domain/entities/transaksi_item.dart';
 import 'package:dompet_mahasiswa/pages/transaksi_form_page.dart';
-import 'package:dompet_mahasiswa/theme/app_colors.dart';
 import 'package:dompet_mahasiswa/theme/app_spacing.dart';
 import 'package:dompet_mahasiswa/theme/app_text_styles.dart';
 import 'package:dompet_mahasiswa/utils/app_assets.dart';
@@ -11,7 +10,6 @@ import 'package:dompet_mahasiswa/utils/date_format.dart';
 import 'package:dompet_mahasiswa/utils/snackbar_helper.dart';
 import 'package:dompet_mahasiswa/widgets/app_filter_chip.dart';
 import 'package:dompet_mahasiswa/widgets/category_card.dart';
-import 'package:dompet_mahasiswa/widgets/confirm_dialog.dart';
 import 'package:dompet_mahasiswa/widgets/empty_state.dart';
 import 'package:dompet_mahasiswa/widgets/periode_chips.dart';
 import 'package:dompet_mahasiswa/widgets/periode_menu.dart';
@@ -50,17 +48,16 @@ class _RiwayatPageState extends State<RiwayatPage> {
   List<TransaksiItem> _all = [];
   List<TransaksiItem> _visible = [];
 
-  /// Null berarti semua bulan. Default-nya bulan berjalan.
-  String? _month = toYearMonth(DateTime.now());
+  /// Id periode terpilih: `yyyy-MM`, kunci minggu (Senin ISO), atau tahun.
+  String? _periodeId = toYearMonth(DateTime.now());
   int? _categoryId;
   Periode _periode = Periode.bulanan;
 
   bool _loading = true;
   bool _failed = false;
-  bool _deleting = false;
   bool _menuOpen = false;
   int _generation = 0;
-  String? _revealedMonth;
+  String? _revealedPeriode;
 
   @override
   void initState() {
@@ -95,19 +92,15 @@ class _RiwayatPageState extends State<RiwayatPage> {
     try {
       final categories = await _database.getAllKategori();
       final all = await _database.getAllTransaksi();
-      final visible = await _database.getAllTransaksi(
-        bulan: _month,
-        kategoriId: _categoryId,
-      );
       if (!mounted || generation != _generation) return;
       setState(() {
         _categories = categories;
         _all = all;
-        _visible = visible;
+        _visible = _filtered(all);
         _loading = false;
         _failed = false;
       });
-      _revealSelectedMonth();
+      _revealSelectedPeriode();
     } catch (_) {
       if (!mounted || generation != _generation) return;
       setState(() {
@@ -119,7 +112,6 @@ class _RiwayatPageState extends State<RiwayatPage> {
   }
 
   Future<void> _openForm({int? id}) async {
-    if (_deleting) return;
     setState(() => _menuOpen = false);
     final saved = await Navigator.of(context).push<bool>(
       MaterialPageRoute(
@@ -135,68 +127,151 @@ class _RiwayatPageState extends State<RiwayatPage> {
     }
   }
 
-  Future<void> _delete(TransaksiItem item) async {
-    final id = item.id;
-    if (id == null || _deleting) return;
-    setState(() {
-      _deleting = true;
-      _menuOpen = false;
-    });
-    try {
-      final confirmed = await ConfirmDialog.show(
-        context,
-        title: AppStrings.hapusTransaksiJudul,
-        message: AppStrings.hapusTransaksiPesan,
-        confirmLabel: AppStrings.hapus,
-        isDanger: true,
-      );
-      if (!mounted || !confirmed) return;
-      await _database.deleteTransaksi(id);
-      if (!mounted) return;
-      await _load();
-      if (!mounted || _failed) return;
-      showSuccessSnackbar(context, AppStrings.transaksiDihapus);
-    } catch (_) {
-      if (mounted) {
-        showErrorSnackbar(context, AppStrings.gagalMenghapusTransaksi);
-      }
-    } finally {
-      if (mounted) setState(() => _deleting = false);
+  void _changePeriode(Periode periode) {
+    if (_periode == periode) {
+      setState(() => _menuOpen = false);
+      return;
     }
+    setState(() {
+      _periode = periode;
+      _menuOpen = false;
+      _periodeId = _defaultPeriodeId(periode);
+      _revealedPeriode = null;
+      _visible = _filtered(_all);
+    });
+    _revealSelectedPeriode();
   }
 
-  void _selectMonth(String? month) {
-    if (_deleting || _month == month) return;
-    setState(() => _month = month);
-    _revealSelectedMonth();
-    _load();
+  void _selectPeriode(String? id) {
+    if (_periodeId == id) return;
+    setState(() {
+      _periodeId = id;
+      _visible = _filtered(_all);
+    });
+    _revealSelectedPeriode();
   }
 
-  void _revealSelectedMonth() {
-    final month = _month;
-    if (month == null || _revealedMonth == month) return;
+  void _revealSelectedPeriode() {
+    final id = _periodeId;
+    if (id == null || _revealedPeriode == id) return;
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted || !_monthScroll.hasClients || _month != month) return;
-      final months = _monthIds([
-        for (final item in _all)
-          if (item.tanggal.length >= 7) item.tanggal.substring(0, 7),
-      ]);
-      final index = months.indexOf(month);
+      if (!mounted || !_monthScroll.hasClients || _periodeId != id) return;
+      final ids = _periodeIds(_datesFromAll());
+      final index = ids.indexOf(id);
       if (index < 0) return;
-      const stride = PeriodeChips.monthWidth + AppSpacing.s12;
+      final chipWidth = switch (_periode) {
+        Periode.bulanan => PeriodeChips.monthWidth,
+        Periode.mingguan || Periode.tahunan => PeriodeChips.squareExtent,
+      };
+      final stride = chipWidth + AppSpacing.s12;
       final position = _monthScroll.position;
       final centered =
-          index * stride -
-          (position.viewportDimension - PeriodeChips.monthWidth) / 2;
+          index * stride - (position.viewportDimension - chipWidth) / 2;
       position.jumpTo(centered.clamp(0.0, position.maxScrollExtent));
-      _revealedMonth = month;
+      _revealedPeriode = id;
     });
   }
 
   void _selectCategory(int? categoryId) {
-    if (_deleting || _categoryId == categoryId) return;
-    setState(() => _categoryId = categoryId);
-    _load();
+    if (_categoryId == categoryId) return;
+    setState(() {
+      _categoryId = categoryId;
+      _visible = _filtered(_all);
+    });
+  }
+
+  List<TransaksiItem> _filtered(List<TransaksiItem> source) {
+    return [
+      for (final item in source)
+        if (_matchesCategory(item) && _matchesPeriode(item)) item,
+    ];
+  }
+
+  bool _matchesCategory(TransaksiItem item) {
+    return _categoryId == null || item.kategoriId == _categoryId;
+  }
+
+  bool _matchesPeriode(TransaksiItem item) {
+    final id = _periodeId;
+    if (id == null) return true;
+    final date = parseIsoDate(item.tanggal);
+    if (date == null) return false;
+    return switch (_periode) {
+      Periode.bulanan => toYearMonth(date) == id,
+      Periode.tahunan => date.year.toString() == id,
+      Periode.mingguan => toWeekKey(date) == id,
+    };
+  }
+
+  Iterable<DateTime> _datesFromAll() sync* {
+    for (final item in _all) {
+      final date = parseIsoDate(item.tanggal);
+      if (date != null) yield date;
+    }
+  }
+
+  List<String> _periodeIds(Iterable<DateTime> fromData) {
+    final now = DateTime.now();
+    final ids = <String>{};
+    switch (_periode) {
+      case Periode.bulanan:
+        for (var offset = -2; offset <= 2; offset++) {
+          ids.add(toYearMonth(DateTime(now.year, now.month + offset)));
+        }
+        for (final date in fromData) {
+          ids.add(toYearMonth(date));
+        }
+      case Periode.tahunan:
+        for (var year = now.year - 1; year <= now.year + 1; year++) {
+          ids.add(year.toString());
+        }
+        for (final date in fromData) {
+          ids.add(date.year.toString());
+        }
+      case Periode.mingguan:
+        for (var offset = -3; offset <= 3; offset++) {
+          ids.add(toWeekKey(now.subtract(Duration(days: offset * 7))));
+        }
+        for (final date in fromData) {
+          ids.add(toWeekKey(date));
+        }
+    }
+    return ids.toList()..sort();
+  }
+
+  String? _periodeTop(String id) {
+    return switch (_periode) {
+      Periode.bulanan => id.substring(0, 4),
+      Periode.tahunan => null,
+      Periode.mingguan => _weekTopLabel(id),
+    };
+  }
+
+  String _periodeMain(String id) {
+    return switch (_periode) {
+      Periode.bulanan => _shortMonth(id),
+      Periode.tahunan => id,
+      Periode.mingguan => _weekMainLabel(id),
+    };
+  }
+
+  String? _weekTopLabel(String weekKey) {
+    final start = parseIsoDate(weekKey);
+    if (start == null) return null;
+    return formatBulanTahunPendek(start);
+  }
+
+  String _weekMainLabel(String weekKey) {
+    final start = parseIsoDate(weekKey);
+    if (start == null) return weekKey;
+    final end = start.add(const Duration(days: 6));
+    if (start.month == end.month) {
+      return '${start.day}–${end.day}';
+    }
+    final label = formatBulanTahunPendek(start);
+    final space = label.indexOf(' ');
+    final month = space < 0 ? label : label.substring(0, space);
+    return '${start.day} $month';
   }
 
   @override
@@ -204,44 +279,30 @@ class _RiwayatPageState extends State<RiwayatPage> {
     if (!widget.isActive) {
       return const SizedBox.shrink();
     }
+    final menuTop =
+        MediaQuery.paddingOf(context).top +
+        AppSpacing.s28 +
+        AppSpacing.s24 +
+        AppSpacing.s8;
+
     return TickerMode(
       enabled: true,
       child: Scaffold(
-        appBar: AppBar(
-          automaticallyImplyLeading: false,
-          title: const Text(AppStrings.riwayat),
-          actions: [
-            TextButton(
-              onPressed: _deleting ? null : () => _openForm(),
-              style: TextButton.styleFrom(
-                foregroundColor: AppColors.primary,
-                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.s8),
-                minimumSize: const Size(AppSpacing.s24, AppSpacing.s24),
-                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-              ),
-              child: Text(
-                AppStrings.tambah,
-                style: AppTextStyles.bodyStrong.copyWith(
-                  color: AppColors.primary,
-                ),
-              ),
-            ),
-            Semantics(
-              identifier: 'riwayat_filter',
-              button: true,
-              child: IconButton(
-                tooltip: AppStrings.pilihPeriode,
-                onPressed: () => setState(() => _menuOpen = !_menuOpen),
-                icon: const Icon(Icons.tune, color: AppColors.text),
-              ),
-            ),
-          ],
-        ),
         body: Stack(
           fit: StackFit.expand,
           children: [
             Image.asset(AppAssets.kategoriBackground, fit: BoxFit.cover),
-            _content(),
+            SafeArea(
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(
+                  AppSpacing.s22,
+                  AppSpacing.s28,
+                  AppSpacing.s22,
+                  AppSpacing.s28,
+                ),
+                child: _content(),
+              ),
+            ),
             if (_menuOpen) ...[
               Positioned.fill(
                 child: GestureDetector(
@@ -251,16 +312,11 @@ class _RiwayatPageState extends State<RiwayatPage> {
                 ),
               ),
               Positioned(
-                top: AppSpacing.s8,
+                top: menuTop,
                 right: AppSpacing.s22,
                 child: PeriodeMenu(
                   selected: _periode,
-                  onSelected: (periode) {
-                    setState(() {
-                      _periode = periode;
-                      _menuOpen = false;
-                    });
-                  },
+                  onSelected: _changePeriode,
                 ),
               ),
             ],
@@ -277,66 +333,97 @@ class _RiwayatPageState extends State<RiwayatPage> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        _filters(),
+        _header(),
+        const SizedBox(height: AppSpacing.s28),
+        _periodeFilter(),
+        const SizedBox(height: AppSpacing.s28),
+        _categoryFilter(),
+        const SizedBox(height: AppSpacing.s28),
         Expanded(child: _listArea()),
       ],
     );
   }
 
-  Widget _filters() {
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(
-        AppSpacing.s22,
-        AppSpacing.s16,
-        AppSpacing.s22,
-        0,
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
+  Widget _header() {
+    return SizedBox(
+      height: AppSpacing.s24,
+      child: Row(
         children: [
-          _monthFilter(),
-          const SizedBox(height: AppSpacing.s28),
-          _categoryFilter(),
+          const SizedBox(width: AppSpacing.s24, height: AppSpacing.s24),
+          Expanded(
+            child: Text(
+              AppStrings.riwayatTransaksi,
+              textAlign: TextAlign.center,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: AppTextStyles.heading19,
+            ),
+          ),
+          Semantics(
+            identifier: 'riwayat_filter',
+            button: true,
+            child: Tooltip(
+              message: AppStrings.pilihPeriode,
+              child: SizedBox(
+                width: AppSpacing.s24,
+                height: AppSpacing.s24,
+                child: OverflowBox(
+                  minWidth: 48,
+                  maxWidth: 48,
+                  minHeight: 48,
+                  maxHeight: 48,
+                  child: Material(
+                    type: MaterialType.transparency,
+                    child: InkWell(
+                      onTap: () => setState(() => _menuOpen = !_menuOpen),
+                      customBorder: const CircleBorder(),
+                      child: SizedBox(
+                        width: 48,
+                        height: 48,
+                        child: Center(
+                          child: SvgPicture.asset(
+                            AppAssets.riwayatFilter,
+                            width: AppSpacing.s24,
+                            height: AppSpacing.s24,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
         ],
       ),
     );
   }
 
-  Widget _monthFilter() {
+  Widget _periodeFilter() {
     final counts = <String, int>{};
-    for (final item in _all) {
-      if (item.tanggal.length < 7) continue;
-      final month = item.tanggal.substring(0, 7);
-      counts[month] = (counts[month] ?? 0) + 1;
+    for (final date in _datesFromAll()) {
+      final id = switch (_periode) {
+        Periode.bulanan => toYearMonth(date),
+        Periode.tahunan => date.year.toString(),
+        Periode.mingguan => toWeekKey(date),
+      };
+      counts[id] = (counts[id] ?? 0) + 1;
     }
-    final months = _monthIds(counts.keys);
-    return Row(
+    final ids = _periodeIds(_datesFromAll());
+    return PeriodeChips(
       key: const Key('riwayat-bulan'),
-      crossAxisAlignment: CrossAxisAlignment.center,
-      children: [
-        Expanded(
-          child: PeriodeChips(
-            controller: _monthScroll,
-            periode: _periode,
-            selectedId: _month,
-            onSelected: _deleting ? null : _selectMonth,
-            items: [
-              for (final id in months)
-                PeriodeChipData(
-                  id: id,
-                  top: id.substring(0, 4),
-                  main: _shortMonth(id),
-                  bottom: AppStrings.jumlahTransaksi(counts[id] ?? 0),
-                ),
-            ],
+      controller: _monthScroll,
+      periode: _periode,
+      selectedId: _periodeId,
+      onSelected: _selectPeriode,
+      items: [
+        for (final id in ids)
+          PeriodeChipData(
+            id: id,
+            top: _periodeTop(id),
+            main: _periodeMain(id),
+            bottom: AppStrings.jumlahTransaksi(counts[id] ?? 0),
           ),
-        ),
-        const SizedBox(width: AppSpacing.s12),
-        AppFilterChip(
-          label: AppStrings.semuaBulan,
-          selected: _month == null,
-          onSelected: _deleting ? null : () => _selectMonth(null),
-        ),
       ],
     );
   }
@@ -345,7 +432,7 @@ class _RiwayatPageState extends State<RiwayatPage> {
     return AppFilterChipBar<int?>(
       key: const Key('riwayat-kategori'),
       selected: _categoryId,
-      onSelected: _deleting ? null : _selectCategory,
+      onSelected: _selectCategory,
       options: [
         const AppFilterOption<int?>(value: null, label: AppStrings.semua),
         for (final category in _categories)
@@ -365,39 +452,25 @@ class _RiwayatPageState extends State<RiwayatPage> {
       );
     }
     if (_all.isEmpty) {
-      return EmptyState(
+      return const EmptyState(
         padding: EdgeInsets.zero,
         title: AppStrings.belumAdaTransaksi,
         message: AppStrings.pesanBelumAdaTransaksi,
-        actionLabel: AppStrings.tambahTransaksi,
-        onAction: _deleting ? null : () => _openForm(),
       );
     }
     if (_visible.isEmpty) {
-      return EmptyState(
+      return const EmptyState(
         padding: EdgeInsets.zero,
         title: AppStrings.tidakAdaTransaksi,
         message: AppStrings.tidakAdaTransaksiFilter,
-        actionLabel: AppStrings.tambahTransaksi,
-        onAction: _deleting ? null : () => _openForm(),
       );
     }
     return ListView.separated(
-      padding: const EdgeInsets.fromLTRB(
-        AppSpacing.s22,
-        AppSpacing.s28,
-        AppSpacing.s22,
-        AppSpacing.s16,
-      ),
+      padding: EdgeInsets.zero,
       itemCount: _visible.length,
       separatorBuilder: (context, index) =>
           const SizedBox(height: AppSpacing.s16),
-      itemBuilder: (context, index) {
-        return Align(
-          alignment: Alignment.center,
-          child: _card(_visible[index]),
-        );
-      },
+      itemBuilder: (context, index) => _card(_visible[index]),
     );
   }
 
@@ -408,6 +481,7 @@ class _RiwayatPageState extends State<RiwayatPage> {
     );
     return TransactionCard(
       key: ValueKey(item.id),
+      fullWidth: true,
       jenis: item.jenisKategori,
       title: item.namaKategori,
       subtitle: AppStrings.dompetDanCatatan(item.namaDompet, item.catatan),
@@ -415,24 +489,22 @@ class _RiwayatPageState extends State<RiwayatPage> {
       jumlah: item.jumlah,
       icon: SvgPicture.asset(
         style.asset,
+        width: AppSpacing.s24,
+        height: AppSpacing.s24,
         colorFilter: ColorFilter.mode(style.foreground, BlendMode.srcIn),
       ),
-      onTap: _deleting ? null : () => _openForm(id: item.id),
-      onDelete: () => _delete(item),
-      deleteIdentifier: 'riwayat_hapus',
+      onTap: () => _openForm(id: item.id),
     );
   }
 }
 
-List<String> _monthIds(Iterable<String> fromData) {
+String? _defaultPeriodeId(Periode periode) {
   final now = DateTime.now();
-  final ids = <String>{
-    for (var offset = -2; offset <= 2; offset++)
-      toYearMonth(DateTime(now.year, now.month + offset)),
-    ...fromData,
+  return switch (periode) {
+    Periode.bulanan => toYearMonth(now),
+    Periode.tahunan => now.year.toString(),
+    Periode.mingguan => toWeekKey(now),
   };
-  final sorted = ids.toList()..sort();
-  return sorted;
 }
 
 String _shortMonth(String yearMonth) {

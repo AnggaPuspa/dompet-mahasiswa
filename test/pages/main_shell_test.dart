@@ -7,7 +7,6 @@ import 'package:dompet_mahasiswa/main.dart';
 import 'package:dompet_mahasiswa/pages/main_shell.dart';
 import 'package:dompet_mahasiswa/theme/app_colors.dart';
 import 'package:dompet_mahasiswa/utils/app_strings.dart';
-import 'package:dompet_mahasiswa/widgets/app_page_header.dart';
 import 'package:dompet_mahasiswa/widgets/app_text_field.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -64,10 +63,7 @@ void main() {
     await tester.tap(find.byTooltip(AppStrings.dompet));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 300));
-    expect(
-      find.widgetWithText(AppPageHeader, AppStrings.dompetSaya),
-      findsOneWidget,
-    );
+    expect(find.text(AppStrings.dompetSaya), findsOneWidget);
     expect(_iconColor(tester, AppStrings.dompet), AppColors.primary);
     expect(_iconColor(tester, AppStrings.dashboard), AppColors.primarySoft);
 
@@ -91,10 +87,7 @@ void main() {
     await tester.tap(find.text(AppStrings.dompet));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 300));
-    expect(
-      find.widgetWithText(AppPageHeader, AppStrings.dompetSaya),
-      findsOneWidget,
-    );
+    expect(find.text(AppStrings.dompetSaya), findsOneWidget);
 
     late int walletId;
     late int categoryId;
@@ -137,8 +130,7 @@ void main() {
 
     await tester.tap(find.byTooltip(AppStrings.riwayat));
     await tester.pump();
-    await tester.pump(const Duration(milliseconds: 300));
-    expect(find.widgetWithText(AppBar, AppStrings.riwayat), findsOneWidget);
+    await _waitFor(tester, find.text(AppStrings.riwayatTransaksi));
     expect(_iconColor(tester, AppStrings.riwayat), AppColors.primary);
 
     await tester.tap(find.byTooltip(AppStrings.kategori));
