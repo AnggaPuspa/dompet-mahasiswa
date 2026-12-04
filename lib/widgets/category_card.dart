@@ -49,7 +49,7 @@ class CategoryCardStyle {
     foreground: AppColors.accentAmber,
   );
 
-  /// Nama contoh di frame Daftar Kategori. Kategori lain jatuh ke jenisnya.
+  /// Nama persis seperti frame Daftar Kategori / Figma.
   static const _known = <String, CategoryCardStyle>{
     'Uang Saku': uangSaku,
     'Gaji Part-time': gaji,
@@ -58,9 +58,62 @@ class CategoryCardStyle {
     'Kuota & Pulsa': kuota,
   };
 
+  static final List<({List<String> keywords, CategoryCardStyle style})> _rules =
+      [
+        (
+          keywords: [
+            'transport',
+            'ojek',
+            'grab',
+            'gojek',
+            'bensin',
+            'parkir',
+            'tol',
+            'bus',
+            'kereta',
+          ],
+          style: transport,
+        ),
+        (
+          keywords: ['makan', 'minum', 'kopi', 'kantin', 'warung', 'snack'],
+          style: makan,
+        ),
+        (
+          keywords: ['kuota', 'pulsa', 'internet', 'paket', 'data'],
+          style: kuota,
+        ),
+        (keywords: ['uang saku', 'saku', 'jajan', 'kiriman'], style: uangSaku),
+        (
+          keywords: [
+            'gaji',
+            'kerja',
+            'part-time',
+            'part time',
+            'beasiswa',
+            'freelance',
+            'honor',
+          ],
+          style: gaji,
+        ),
+      ];
+
   static CategoryCardStyle forCategory(String nama, String jenis) {
-    return _known[nama] ??
-        (jenis == JenisKategori.pemasukan.value ? gaji : makan);
+    final exact = _known[nama];
+    if (exact != null) {
+      return exact;
+    }
+
+    final normalized = nama.trim().toLowerCase();
+    for (final rule in _rules) {
+      if (rule.keywords.any(normalized.contains)) {
+        return rule.style;
+      }
+    }
+
+    return switch (JenisKategori.parse(jenis)) {
+      JenisKategori.pemasukan => gaji,
+      JenisKategori.pengeluaran => kuota,
+    };
   }
 }
 
@@ -123,15 +176,18 @@ class CategoryCard extends StatelessWidget {
               ],
             ),
           ),
-          AppIconButton(variant: IconTileVariant.edit, onPressed: onEdit),
-          const SizedBox(width: AppSpacing.s8),
-          Semantics(
-            identifier: 'kategori_hapus',
-            child: AppIconButton(
-              variant: IconTileVariant.delete,
-              onPressed: onDelete,
+          if (onEdit != null)
+            AppIconButton(variant: IconTileVariant.edit, onPressed: onEdit),
+          if (onEdit != null && onDelete != null)
+            const SizedBox(width: AppSpacing.s16),
+          if (onDelete != null)
+            Semantics(
+              identifier: 'kategori_hapus',
+              child: AppIconButton(
+                variant: IconTileVariant.delete,
+                onPressed: onDelete,
+              ),
             ),
-          ),
         ],
       ),
     );

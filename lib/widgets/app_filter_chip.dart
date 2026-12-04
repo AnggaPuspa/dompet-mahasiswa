@@ -1,5 +1,4 @@
 import 'package:dompet_mahasiswa/theme/app_colors.dart';
-import 'package:dompet_mahasiswa/theme/app_radius.dart';
 import 'package:dompet_mahasiswa/theme/app_spacing.dart';
 import 'package:dompet_mahasiswa/theme/app_text_styles.dart';
 import 'package:flutter/material.dart';
@@ -28,6 +27,12 @@ class AppFilterChip extends StatelessWidget {
   final bool selected;
   final VoidCallback? onSelected;
 
+  /// Tinggi pil. Spec chip Material 3.
+  static const double visualHeight = 32;
+
+  /// Target sentuh. Material menaruhnya di luar tinggi visual 32.
+  static const double hitExtent = 48;
+
   @override
   Widget build(BuildContext context) {
     final background = selected ? AppColors.primary : AppColors.tintLilac;
@@ -35,20 +40,27 @@ class AppFilterChip extends StatelessWidget {
     final style = (selected ? AppTextStyles.bodyStrong : AppTextStyles.body)
         .copyWith(color: foreground);
 
-    return Material(
-      color: background,
-      shape: const RoundedRectangleBorder(borderRadius: AppRadius.pillAll),
-      child: InkWell(
-        onTap: onSelected,
-        customBorder: const RoundedRectangleBorder(
-          borderRadius: AppRadius.pillAll,
-        ),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(
-            horizontal: AppSpacing.s24,
-            vertical: AppSpacing.s8,
+    return SizedBox(
+      height: hitExtent,
+      child: Material(
+        type: MaterialType.transparency,
+        child: InkWell(
+          onTap: onSelected,
+          customBorder: const StadiumBorder(),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: AppSpacing.s8),
+            child: Material(
+              color: background,
+              shape: const StadiumBorder(),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.s16),
+                child: SizedBox(
+                  height: visualHeight,
+                  child: Center(child: Text(label, style: style)),
+                ),
+              ),
+            ),
           ),
-          child: Text(label, style: style),
         ),
       ),
     );
@@ -92,21 +104,23 @@ class AppFilterChipBar<T> extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return SingleChildScrollView(
-      scrollDirection: Axis.horizontal,
-      child: Row(
-        children: [
-          for (var i = 0; i < options.length; i++) ...[
-            if (i > 0) const SizedBox(width: AppSpacing.s12),
-            AppFilterChip(
-              label: options[i].label,
-              selected: options[i].value == selected,
-              onSelected: onSelected == null
-                  ? null
-                  : () => onSelected!(options[i].value),
-            ),
-          ],
-        ],
+    return SizedBox(
+      height: AppFilterChip.hitExtent,
+      child: ListView.separated(
+        scrollDirection: Axis.horizontal,
+        itemCount: options.length,
+        separatorBuilder: (context, index) =>
+            const SizedBox(width: AppSpacing.s8),
+        itemBuilder: (context, index) {
+          final option = options[index];
+          return AppFilterChip(
+            label: option.label,
+            selected: option.value == selected,
+            onSelected: onSelected == null
+                ? null
+                : () => onSelected!(option.value),
+          );
+        },
       ),
     );
   }

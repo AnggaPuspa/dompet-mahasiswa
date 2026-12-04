@@ -61,3 +61,12 @@ DateTime? parseIsoDate(String value) {
   }
   return DateTime(parsed.year, parsed.month, parsed.day);
 }
+
+/// Senin pada minggu kalender yang sama dengan [date].
+DateTime mondayOfWeek(DateTime date) {
+  final local = DateTime(date.year, date.month, date.day);
+  return local.subtract(Duration(days: local.weekday - DateTime.monday));
+}
+
+/// Kunci minggu untuk filter riwayat: tanggal ISO hari Senin.
+String toWeekKey(DateTime date) => toIsoDate(mondayOfWeek(date));

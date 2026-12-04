@@ -133,6 +133,9 @@ class AppIconButton extends StatelessWidget {
   final Color? background;
   final Color? foreground;
 
+  /// Target sentuh. Ikon tetap 24; area ketuk melebar tanpa menggeser layout.
+  static const double hitExtent = 40;
+
   @override
   Widget build(BuildContext context) {
     final tile = IconTile(
@@ -141,14 +144,26 @@ class AppIconButton extends StatelessWidget {
       background: background,
       foreground: foreground,
     );
-    final button = Material(
-      type: MaterialType.transparency,
-      child: InkWell(
-        onTap: onPressed,
-        customBorder: const RoundedRectangleBorder(
-          borderRadius: AppRadius.smAll,
+    final button = SizedBox(
+      width: IconTile.frameExtent,
+      height: IconTile.frameExtent,
+      child: OverflowBox(
+        minWidth: hitExtent,
+        maxWidth: hitExtent,
+        minHeight: hitExtent,
+        maxHeight: hitExtent,
+        child: Material(
+          type: MaterialType.transparency,
+          child: InkWell(
+            onTap: onPressed,
+            customBorder: const CircleBorder(),
+            child: SizedBox(
+              width: hitExtent,
+              height: hitExtent,
+              child: Center(child: tile),
+            ),
+          ),
         ),
-        child: tile,
       ),
     );
     final tip = _tooltip;

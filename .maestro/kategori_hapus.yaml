@@ -8,6 +8,7 @@ tags:
     file: subflows/simpan_kategori.yaml
     env:
       NAMA: Uang Saku
+- tapOn: Uang Saku
 - tapOn:
     id: kategori_hapus
 - assertVisible:

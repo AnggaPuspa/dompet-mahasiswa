@@ -5,6 +5,7 @@ import 'package:dompet_mahasiswa/theme/app_spacing.dart';
 import 'package:dompet_mahasiswa/theme/app_text_styles.dart';
 import 'package:dompet_mahasiswa/utils/app_assets.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
 /// Pembungkus [TextFormField] bergaya kartu FormField/Text.
@@ -29,6 +30,7 @@ class AppTextField extends StatefulWidget {
     this.onChanged,
     this.prefixIcon,
     this.suffixIcon,
+    this.inputFormatters,
   });
 
   final String label;
@@ -48,9 +50,13 @@ class AppTextField extends StatefulWidget {
   final ValueChanged<String>? onChanged;
   final Widget? prefixIcon;
   final Widget? suffixIcon;
+  final List<TextInputFormatter>? inputFormatters;
 
   /// Ukuran ikon peringatan di FormField/Error. Bukan token jarak.
   static const double errorIconExtent = 14;
+
+  /// Padding dalam kartu form, sama dengan [AppDropdownFormField].
+  static const EdgeInsets formFieldPadding = AppSpacing.pad16;
 
   @override
   State<AppTextField> createState() => _AppTextFieldState();
@@ -58,7 +64,14 @@ class AppTextField extends StatefulWidget {
 
 class _AppTextFieldState extends State<AppTextField> {
   final _fieldKey = GlobalKey<FormFieldState<String>>();
+  final _focus = FocusNode();
   String? _error;
+
+  @override
+  void dispose() {
+    _focus.dispose();
+    super.dispose();
+  }
 
   void _remember(String? error) {
     if (!mounted || error == _error) {
@@ -71,6 +84,7 @@ class _AppTextFieldState extends State<AppTextField> {
   Widget build(BuildContext context) {
     final invalid = _error != null;
     final labelColor = invalid ? AppColors.danger : AppColors.textMuted;
+    final singleLine = widget.maxLines == 1;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -81,28 +95,24 @@ class _AppTextFieldState extends State<AppTextField> {
             boxShadow: AppShadows.card,
             border: invalid ? Border.all(color: AppColors.danger) : null,
           ),
-          child: Padding(
-            padding: AppSpacing.pad16,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  widget.label,
-                  style: AppTextStyles.label.copyWith(color: labelColor),
-                ),
-                const SizedBox(height: AppSpacing.s2),
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.center,
-                  children: [
-                    if (widget.prefixIcon != null) ...[
-                      widget.prefixIcon!,
-                      const SizedBox(width: AppSpacing.s12),
-                    ],
-                    Expanded(child: _field()),
-                    if (widget.suffixIcon != null) widget.suffixIcon!,
-                  ],
-                ),
-              ],
+          child: Listener(
+            behavior: HitTestBehavior.opaque,
+            onPointerDown: widget.enabled && !widget.readOnly
+                ? (_) => _focus.requestFocus()
+                : null,
+            child: Padding(
+              padding: AppTextField.formFieldPadding,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    widget.label,
+                    style: AppTextStyles.label.copyWith(color: labelColor),
+                  ),
+                  const SizedBox(height: AppSpacing.s2),
+                  _valueRow(singleLine),
+                ],
+              ),
             ),
           ),
         ),
@@ -137,9 +147,28 @@ class _AppTextFieldState extends State<AppTextField> {
     );
   }
 
-  Widget _field() {
+  Widget _valueRow(bool singleLine) {
+    final row = Row(
+      crossAxisAlignment: CrossAxisAlignment.center,
+      children: [
+        if (widget.prefixIcon != null) ...[
+          widget.prefixIcon!,
+          const SizedBox(width: AppSpacing.s12),
+        ],
+        Expanded(child: _field(singleLine: singleLine)),
+        if (widget.suffixIcon != null) widget.suffixIcon!,
+      ],
+    );
+    if (!singleLine) {
+      return row;
+    }
+    return SizedBox(height: AppSpacing.s24, child: row);
+  }
+
+  Widget _field({required bool singleLine}) {
     final field = TextFormField(
       key: _fieldKey,
+      focusNode: _focus,
       controller: widget.controller,
       initialValue: widget.controller == null ? widget.initialValue : null,
       decoration: InputDecoration(
@@ -162,6 +191,7 @@ class _AppTextFieldState extends State<AppTextField> {
         return error == null ? null : '';
       },
       keyboardType: widget.keyboardType,
+      inputFormatters: widget.inputFormatters,
       textInputAction: widget.textInputAction,
       maxLines: widget.maxLines,
       readOnly: widget.readOnly,
@@ -173,9 +203,10 @@ class _AppTextFieldState extends State<AppTextField> {
           _fieldKey.currentState?.validate();
         }
       },
-      style: AppTextStyles.body.copyWith(
-        color: widget.enabled ? AppColors.text : AppColors.textMuted,
-      ),
+      style: (singleLine ? AppTextStyles.bodyStrong : AppTextStyles.body)
+          .copyWith(
+            color: widget.enabled ? AppColors.text : AppColors.textMuted,
+          ),
     );
     final identifier = widget.identifier;
     if (identifier == null) {

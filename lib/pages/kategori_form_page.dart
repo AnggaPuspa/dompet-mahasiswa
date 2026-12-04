@@ -6,10 +6,14 @@ import 'package:dompet_mahasiswa/theme/app_spacing.dart';
 import 'package:dompet_mahasiswa/utils/app_assets.dart';
 import 'package:dompet_mahasiswa/utils/app_strings.dart';
 import 'package:dompet_mahasiswa/utils/snackbar_helper.dart';
+import 'package:dompet_mahasiswa/theme/app_text_styles.dart';
+import 'package:dompet_mahasiswa/widgets/app_back_button.dart';
 import 'package:dompet_mahasiswa/widgets/app_button.dart';
 import 'package:dompet_mahasiswa/widgets/app_jenis_field.dart';
 import 'package:dompet_mahasiswa/widgets/app_page_header.dart';
 import 'package:dompet_mahasiswa/widgets/app_text_field.dart';
+import 'package:dompet_mahasiswa/widgets/icon_tile.dart';
+import 'package:dompet_mahasiswa/widgets/confirm_dialog.dart';
 import 'package:flutter/material.dart';
 
 class KategoriFormPage extends StatefulWidget {
@@ -27,6 +31,7 @@ class _KategoriFormPageState extends State<KategoriFormPage> {
   JenisKategori? _type;
   late bool _loading = widget.id != null;
   bool _saving = false;
+  bool _deleting = false;
 
   @override
   void initState() {
@@ -65,7 +70,7 @@ class _KategoriFormPageState extends State<KategoriFormPage> {
   }
 
   Future<void> _save() async {
-    if (_saving || !_form.currentState!.validate()) return;
+    if (_saving || _deleting || !_form.currentState!.validate()) return;
     setState(() => _saving = true);
     final id = widget.id;
     final category = Kategori(
@@ -95,6 +100,53 @@ class _KategoriFormPageState extends State<KategoriFormPage> {
     }
   }
 
+  Future<void> _delete() async {
+    final id = widget.id;
+    if (id == null || _deleting || _saving) return;
+    setState(() => _deleting = true);
+    try {
+      final confirmed = await ConfirmDialog.show(
+        context,
+        title: AppStrings.hapusKategoriJudul,
+        message: AppStrings.konfirmasiHapusKategori(_name.text.trim()),
+        confirmLabel: AppStrings.hapus,
+        cancelLabel: AppStrings.batal,
+        isDanger: true,
+      );
+      if (!mounted || !confirmed) return;
+      final database = DatabaseHelper.instance;
+      if (await database.isKategoriUsedInTransaksi(id)) {
+        if (mounted) await _tidakBisaDihapus();
+        return;
+      }
+      try {
+        await database.deleteKategori(id);
+      } catch (_) {
+        if (!await database.isKategoriUsedInTransaksi(id)) rethrow;
+        if (mounted) await _tidakBisaDihapus();
+        return;
+      }
+      if (!mounted) return;
+      showSuccessSnackbar(context, AppStrings.kategoriDihapus);
+      Navigator.pop(context, true);
+    } catch (_) {
+      if (mounted) {
+        showErrorSnackbar(context, AppStrings.gagalMenghapusKategori);
+      }
+    } finally {
+      if (mounted) setState(() => _deleting = false);
+    }
+  }
+
+  Future<void> _tidakBisaDihapus() {
+    return ConfirmDialog.show(
+      context,
+      title: AppStrings.kategoriTidakBisaDihapusJudul,
+      message: AppStrings.kategoriTidakBisaDihapus,
+      variant: ConfirmDialogVariant.info,
+    );
+  }
+
   String? _validateName(String? value) {
     return switch (NamaKategori.validasi(value ?? '')) {
       KesalahanNamaKategori.kosong => AppStrings.namaKategoriWajib,
@@ -102,6 +154,42 @@ class _KategoriFormPageState extends State<KategoriFormPage> {
       KesalahanNamaKategori.terlaluPanjang => AppStrings.namaKategoriMax40,
       null => null,
     };
+  }
+
+  Widget _headerTambah() {
+    return AppPageHeader(
+      title: AppStrings.tambahKategori,
+      showBack: true,
+      backEnabled: !_saving,
+    );
+  }
+
+  Widget _headerUbah() {
+    return SizedBox(
+      height: AppSpacing.s24,
+      child: Row(
+        children: [
+          AppBackButton(enabled: !_saving && !_deleting),
+          Expanded(
+            child: Text(
+              AppStrings.ubahKategori,
+              textAlign: TextAlign.center,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: AppTextStyles.heading19,
+            ),
+          ),
+          Semantics(
+            identifier: 'kategori_hapus',
+            button: true,
+            child: AppIconButton(
+              variant: IconTileVariant.delete,
+              onPressed: _saving || _deleting ? null : _delete,
+            ),
+          ),
+        ],
+      ),
+    );
   }
 
   String? _validateType(JenisKategori? value) {
@@ -132,13 +220,7 @@ class _KategoriFormPageState extends State<KategoriFormPage> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
-                            AppPageHeader(
-                              title: editing
-                                  ? AppStrings.ubahKategori
-                                  : AppStrings.tambahKategori,
-                              showBack: true,
-                              backEnabled: !_saving,
-                            ),
+                            editing ? _headerUbah() : _headerTambah(),
                             const SizedBox(height: AppSpacing.s28),
                             Expanded(
                               child: SingleChildScrollView(
@@ -172,7 +254,7 @@ class _KategoriFormPageState extends State<KategoriFormPage> {
                             AppButton(
                               label: AppStrings.simpan,
                               isLoading: _saving,
-                              onPressed: _save,
+                              onPressed: _deleting ? null : _save,
                             ),
                           ],
                         ),
