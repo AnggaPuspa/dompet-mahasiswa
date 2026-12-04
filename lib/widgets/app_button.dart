@@ -112,12 +112,11 @@ class AppButton extends StatelessWidget {
               ],
               Text(
                 label,
-                style: (_isTextVariant
-                        ? AppTextStyles.bodyStrong
-                        : AppTextStyles.heading19)
-                    .copyWith(
-                      color: _foreground(enabled),
-                    ),
+                style:
+                    (_isTextVariant
+                            ? AppTextStyles.bodyStrong
+                            : AppTextStyles.heading19)
+                        .copyWith(color: _foreground(enabled)),
               ),
             ],
           );
@@ -129,8 +128,7 @@ class AppButton extends StatelessWidget {
           : const RoundedRectangleBorder(borderRadius: AppRadius.buttonAll),
       child: InkWell(
         onTap: enabled ? onPressed : null,
-        borderRadius:
-            _isTextVariant ? AppRadius.mdAll : AppRadius.buttonAll,
+        borderRadius: _isTextVariant ? AppRadius.mdAll : AppRadius.buttonAll,
         child: SizedBox(
           height: _isTextVariant ? textButtonHeight : frameHeight,
           width: isExpanded ? double.infinity : null,

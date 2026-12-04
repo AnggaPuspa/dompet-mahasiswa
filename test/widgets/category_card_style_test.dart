@@ -13,8 +13,10 @@ void main() {
       AppAssets.kategoriTransport,
     );
     expect(
-      CategoryCardStyle.forCategory('Makan', JenisKategori.pengeluaran.value)
-          .asset,
+      CategoryCardStyle.forCategory(
+        'Makan',
+        JenisKategori.pengeluaran.value,
+      ).asset,
       AppAssets.kategoriMakan,
     );
     expect(
