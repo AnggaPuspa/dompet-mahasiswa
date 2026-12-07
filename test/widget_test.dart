@@ -135,7 +135,7 @@ void main() {
     await waitFor(find.text(AppStrings.kategoriDisimpan));
     await waitFor(find.text('Makan'));
 
-    await tester.tap(find.byTooltip(AppStrings.ubah));
+    await tester.tap(find.text('Makan'));
     await waitFor(find.byType(TextFormField));
     expect(
       tester.widget<TextField>(find.byType(TextField)).controller?.text,
@@ -151,6 +151,8 @@ void main() {
     await waitFor(find.text(AppStrings.kategoriDiperbarui));
     await waitFor(find.text('Makanan'));
 
+    await tester.tap(find.text('Makanan'));
+    await waitFor(find.bySemanticsIdentifier('kategori_hapus'));
     await tester.tap(find.byTooltip(AppStrings.hapus));
     await tester.pumpAndSettle();
     await tester.tap(find.text(AppStrings.batal));
