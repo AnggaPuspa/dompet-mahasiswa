@@ -327,9 +327,6 @@ class _RiwayatPageState extends State<RiwayatPage> {
   }
 
   Widget _content() {
-    if (_loading && _all.isEmpty && _categories.isEmpty && !_failed) {
-      return const Center(child: CircularProgressIndicator());
-    }
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -450,6 +447,9 @@ class _RiwayatPageState extends State<RiwayatPage> {
         actionLabel: AppStrings.cobaLagi,
         onAction: _load,
       );
+    }
+    if (_loading && _all.isEmpty) {
+      return const Center(child: CircularProgressIndicator());
     }
     if (_all.isEmpty) {
       return const EmptyState(

@@ -433,6 +433,10 @@ void main() {
     });
     await _waitFor(tester, find.text(AppStrings.transaksiDihapus));
     await _waitFor(tester, find.text(AppStrings.riwayatTransaksi));
+    tester
+        .state<ScaffoldMessengerState>(find.byType(ScaffoldMessenger))
+        .hideCurrentSnackBar();
+    await tester.pump(const Duration(milliseconds: 300));
 
     await _tapNav(tester, 'nav_dashboard');
     await _advanceRoute(tester);
