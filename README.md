@@ -111,8 +111,6 @@ maestro test .maestro/smoke.yaml
 
 ## Tim dan kontributor
 
-Pembuat utama: [Angga Puspa](https://www.anggapuspa.web.id).
-
 Kontributor repositori: [@AnggaPuspa](https://github.com/AnggaPuspa), [@newivankoic](https://github.com/newivankoic), [@bebiaad](https://github.com/bebiaad).
 
 ## Lisensi
